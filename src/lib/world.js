@@ -16,6 +16,8 @@ import { extractSurface } from './biomes.js';
 import { extractScanInfo, HOLDS_BOOKS, HOLDS_MAPS } from './scaninfo.js';
 import { renderChunk, blockAt } from './blockmap.js';
 import { collectItems, collectMobs, collectLoot } from './collect.js';
+import { copyBlocks, pasteBlocks } from './blockedit.js';
+import { encodeMcstructure, decodeMcstructure } from './blocks.js';
 import { Reader, Writer, toHex, fromHex, utf8, fromUtf8, printableKey } from './bytes.js';
 import { deflateSync, inflateSync } from '../../vendor/fflate.js';
 import { crc32 } from './crc.js';
@@ -37,7 +39,7 @@ const META_DICT_KEY = utf8('LevelChunkMetaDataDictionary');
 const TAG_BLOCK_ENTITIES = 0x31, TAG_LEGACY_ENTITIES = 0x32, TAG_PENDING_TICKS = 0x33, TAG_RANDOM_TICKS = 0x3a, TAG_META_HASH = 0x3f;
 
 // Flags in chunkList()
-export const CHUNK_DELETED = 1, CHUNK_ENTITIES = 2, CHUNK_BLOCK_ENTITIES = 4, CHUNK_EMPTY = 8, CHUNK_PASTED = 16;
+export const CHUNK_DELETED = 1, CHUNK_ENTITIES = 2, CHUNK_BLOCK_ENTITIES = 4, CHUNK_EMPTY = 8, CHUNK_PASTED = 16, CHUNK_BLOCKS_EDITED = 32;
 
 // Calls onProgress(fraction) now and then while a long loop runs.
 function progressEvery(total, onProgress) {
@@ -267,6 +269,11 @@ export class World {
       }
     } else if (op.type === 'leveldat') {
       this.levelDatEdit = null;
+    } else if (op.type === 'blocks') {
+      this.undoKeys(op);
+      for (const [x, z, tag, sub] of op.addedParts) {
+        if (!this.get(chunkKey(x, z, op.dim, tag, sub))) this.removeChunkPart(op.dim, x, z, tag, sub);
+      }
     } else {
       this.undoKeys(op);
       for (const [h, o] of this.recordOps) if (o === op) this.recordOps.delete(h);
@@ -567,7 +574,7 @@ export class World {
       list[i++] = c.z;
       list[i++] = c.bytes;
       list[i++] = (deleted.has(id) ? CHUNK_DELETED : 0) | (c.digp ? CHUNK_ENTITIES : 0) | (c.blockEntities ? CHUNK_BLOCK_ENTITIES : 0)
-        | (c.parts.length === 0 ? CHUNK_EMPTY : 0) | (c.pasted ? CHUNK_PASTED : 0);
+        | (c.parts.length === 0 ? CHUNK_EMPTY : 0) | (c.pasted ? CHUNK_PASTED : 0) | (c.blocksEdited ? CHUNK_BLOCKS_EDITED : 0);
       if (c.surface) surface.set(c.surface, s); else surface.fill(255, s, s + 16);
       s += 48;
     }
@@ -586,7 +593,8 @@ export class World {
   // True when a chunk's blocks come from pending changes rather than the file
   // (pasted chunks), so the block map must read them through get().
   chunkFromEdits(dim, x, z) {
-    return !!this.chunks?.[dim]?.get(x + ',' + z)?.pasted;
+    const c = this.chunks?.[dim]?.get(x + ',' + z);
+    return !!(c?.pasted || c?.blocksEdited);
   }
 
   // The chunk seen from above, for the block map (see blockmap.js).
@@ -798,6 +806,64 @@ export class World {
   }
 
   // -------------------------------------------------------------------------
+  // Boxes of blocks (see blockedit.js)
+
+  // Notes that a chunk now has a record it didn't (a new subchunk). Returns true if it's new.
+  addChunkPart(dim, x, z, tag, sub) {
+    const c = this.chunks[dim]?.get(x + ',' + z);
+    const p = packPart(tag, sub);
+    if (!c || c.parts.includes(p)) return false;
+    c.parts.push(p);
+    if (tag === TAG_BLOCK_ENTITIES) c.blockEntities = true;
+    return true;
+  }
+
+  removeChunkPart(dim, x, z, tag, sub) {
+    const c = this.chunks[dim]?.get(x + ',' + z);
+    if (c) c.parts = c.parts.filter((p) => p !== packPart(tag, sub));
+  }
+
+  // box: { x0, y0, z0, x1, y1, z1 }; opts: { leaveOutWater, leaveOutNatural, entities }
+  copyBlocks(dim, box, opts, onProgress) {
+    this.blockClip = copyBlocks(this, dim, box, opts, onProgress);
+    return this.blockClipInfo();
+  }
+
+  blockClipInfo() {
+    const c = this.blockClip;
+    if (!c) return null;
+    return { size: c.size, count: c.count, blockEntities: c.blockEntities.length, entities: c.entities.length, origin: c.origin, dim: c.dim, from: c.from, oldFormat: c.oldFormat ?? 0, missing: c.missing ?? 0, kinds: c.palette.length };
+  }
+
+  blockClipFile() {
+    if (!this.blockClip) throw new Error('Nothing has been copied.');
+    return encodeMcstructure(this.blockClip, this.blockClip.origin);
+  }
+
+  loadBlockClip(bytes, name) {
+    const c = decodeMcstructure(bytes);
+    c.origin ??= [0, 0, 0];
+    c.from = name ?? 'a structure file';
+    c.dim = null;
+    c.count = 0;
+    for (let i = 0; i < c.l0.length; i++) { const e = c.l0[i]; if (e >= 0 && !/^minecraft:(air|structure_void)$/.test(c.palette[e]?.name)) c.count++; }
+    // Structure voids mean "leave this spot alone".
+    const voids = new Set(c.palette.map((e, i) => (e.name === 'minecraft:structure_void' ? i : -1)).filter((i) => i >= 0));
+    if (voids.size) for (let i = 0; i < c.l0.length; i++) if (voids.has(c.l0[i])) c.l0[i] = -1;
+    this.blockClip = c;
+    return this.blockClipInfo();
+  }
+
+  // at: [x, y, z] for the copy's lowest north-west corner; opts: { air, turn, entities }
+  pasteBlocks(dim, at, opts, onProgress) {
+    if (!this.blockClip) throw new Error('Nothing has been copied.');
+    if (!at.every(Number.isInteger)) throw new Error('Choose whole-number coordinates to paste at.');
+    const r = pasteBlocks(this, dim, at, this.blockClip, opts, new EntityIds(this), onProgress);
+    if (r.id) { const op = this.ops.get(r.id); op.label += ` in the ${DIMENSIONS[dim]}`; }
+    return r;
+  }
+
+  // -------------------------------------------------------------------------
   // Editing NBT records
 
   recordChange(keyHex, value, why = 'edited') {
@@ -888,7 +954,7 @@ export class World {
       } else if (op.type === 'paste') {
         pasted[op.dim] += op.count;
         operations.push({ id: op.id, type: op.type, dim: op.dim, count: op.count, at: op.at, label: `Paste ${op.count} chunk${op.count === 1 ? '' : 's'} at chunk ${op.at[0]}, ${op.at[1]} in the ${DIMENSIONS[op.dim]}${op.from && op.from !== this.levelName ? ` (from ${op.from})` : ''}` });
-      } else if (op.type === 'leveldat' || op.type === 'pets') {
+      } else if (op.type === 'leveldat' || op.type === 'pets' || op.type === 'blocks') {
         operations.push({ id: op.id, type: op.type, label: op.label });
       } else if (op.current.size) {
         const e = [...op.current.values()][0];

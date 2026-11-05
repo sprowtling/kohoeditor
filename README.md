@@ -38,6 +38,10 @@ changes, and save it again.
   - **copy** them and **paste** them somewhere else, in this world or (by
     saving a `.kohochunks` file) in a different world. Chests, signs and mobs
     come along, moved to their new positions.
+
+  **Copy blocks** does the same for any box of blocks, whatever its size and
+  height, not just whole chunks: part of a build, or a ship without the sea
+  and seabed around it (see *Copying a box of blocks* below).
 - **Art**: every map in the world as a picture: map art, exploration maps
   and blank ones. Name, tag (art, keep, discard) and add notes to each; see
   where every copy is (item frames, chests, shulker boxes, inventories);
@@ -138,6 +142,27 @@ Every change (each regenerate, each paste, each edited player) appears in the
 *changes* list at the top, and each one can be undone by itself until you
 save.
 
+### Copying a box of blocks
+
+On the Map tab, **Copy blocks** takes two opposite corners in block
+coordinates (or choose **Use selection** to take X and Z from the selected
+chunks, then narrow the height). It can leave out water, and natural blocks
+like stone, dirt and sand, so only what people built comes along. The copy is
+trimmed to what's really in the box.
+
+To paste, choose **Pick spot on map** (or type the coordinates) and the
+height for the copy's lowest north-west corner. It can be turned in quarter
+turns: stairs, logs, doors, chests, signs and the like turn with it. Where the
+copy has air you can leave what's there (set a ship down underwater and the
+water fills it, and its stairs, fences and slabs come out waterlogged), clear
+it to air, or fill it with water. Chests keep their contents, and mobs, armor
+stands and paintings come along if you like. Blocks that land in chunks that
+haven't been generated yet are left out, so walk there in the game first.
+
+**Save as .mcstructure** keeps the copy in Bedrock's own structure file
+format, to paste into another world (or load with a structure block, for small
+ones). **Open .mcstructure…** opens one.
+
 ### Player names
 
 Bedrock does not save gamertags in the world file, only an id per player.
@@ -215,6 +240,8 @@ src/lib/leveldb.js    LevelDB reader and change-log writer
 src/lib/nbt.js        little-endian NBT reader and writer
 src/lib/keys.js       what each database key means
 src/lib/world.js      the world model: scan, players, chunks, edits
+src/lib/blocks.js     reading and writing block sections, turning blocks, .mcstructure files
+src/lib/blockedit.js  copying and pasting boxes of blocks
 src/lib/zip.js        .mcworld (zip) reading and writing
 src/lib/export.js     writes the edited world out piece by piece
 src/lib/items.js      readable item names, enchantments, containers

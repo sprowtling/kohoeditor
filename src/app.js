@@ -42,6 +42,10 @@ function startWorker() {
 const BUSY_LABELS = {
   copyChunks: 'Copying chunks',
   pasteChunks: 'Pasting chunks',
+  copyBlocks: 'Copying blocks',
+  pasteBlocks: 'Pasting blocks',
+  loadBlockClip: 'Opening the structure file',
+  blockClipFile: 'Saving the structure file',
   deleteChunks: 'Marking chunks to regenerate',
   restoreChunks: 'Putting chunks back',
   undoOperation: 'Undoing',

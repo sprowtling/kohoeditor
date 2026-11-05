@@ -277,6 +277,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .map-side { width: 340px; flex-shrink: 0; border-left: 1px solid var(--line); background: var(--panel); overflow: auto; padding: 14px; }
 .coord-form { display: grid; grid-template-columns: auto 1fr 1fr; gap: 6px 8px; align-items: center; }
 .coord-form input { width: 100%; }
+.coord-form.block-form { grid-template-columns: auto 1fr 1fr 1fr; margin-bottom: 6px; }
 .chunk-keys { font-size: 12.5px; }
 .chunk-keys td { padding: 2px 6px 2px 0; vertical-align: top; }
 

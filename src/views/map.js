@@ -10,7 +10,7 @@ import { SeedLayer } from './seedlayer.js';
 const TILE = 128; // chunks per tile edge
 const MIN_SCALE = 0.05, MAX_SCALE = 48;
 
-const FLAG_DELETED = 1, FLAG_ENTITIES = 2, FLAG_BLOCK_ENTITIES = 4, FLAG_PASTED = 16;
+const FLAG_DELETED = 1, FLAG_ENTITIES = 2, FLAG_BLOCK_ENTITIES = 4, FLAG_PASTED = 16, FLAG_BLOCKS_EDITED = 32;
 const SAMPLE = 48; // bytes of biome sample per chunk: 16 biome ids, then 16 heights
 
 function cssVar(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
@@ -64,6 +64,10 @@ export class MapView {
     this.hover = null;
     this.clip = null; // what has been copied
     this.pasting = null; // { entities } while choosing where to paste
+    // Copying a box of blocks: the copy, the form's values, and whether a click picks where it goes.
+    this.blockClip = null;
+    this.bf = { x0: '', y0: '', z0: '', x1: '', y1: '', z1: '', leaveOutWater: true, leaveOutNatural: false, entities: true, px: '', py: '', pz: '', turn: 0, air: 'keep' };
+    this.blockPick = false;
     this.canvas = h('canvas');
     this.status = h('div', { class: 'map-status' }, 'Move the mouse over the map');
     this.legend = h('div', { class: 'map-legend' });
@@ -106,8 +110,8 @@ export class MapView {
     new ResizeObserver(() => this.resize()).observe(this.canvas.parentElement);
     this.setTool('pan');
     this.modeSelect.value = this.mode;
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.pasting) this.stopPasting(); });
-    this.loaded = this.setDim(0, true).then(() => this.app.call('clipboardInfo')).then((c) => { this.clip = c; this.renderSide(); });
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.pasting) this.stopPasting(); if (e.key === 'Escape' && this.blockPick) this.stopBlockPick(); });
+    this.loaded = this.setDim(0, true).then(() => this.app.call('clipboardInfo')).then((c) => { this.clip = c; return this.app.call('blockClipInfo'); }).then((b) => { this.blockClip = b; this.renderSide(); });
   }
 
   async onShow(opts = {}) {
@@ -147,7 +151,8 @@ export class MapView {
       const id = list[i] + ',' + list[i + 1];
       this.index.set(id, i);
       next.set(id, list[i + 3]);
-      if (prev.size && prev.get(id) !== list[i + 3]) { this.blockCache[this.dim].delete(id); this.blockFailed[this.dim].delete(id); }
+      // Chunks with pasted blocks are drawn afresh every time: their blocks can change without their flags changing.
+      if ((prev.size && prev.get(id) !== list[i + 3]) || list[i + 3] & FLAG_BLOCKS_EDITED) { this.blockCache[this.dim].delete(id); this.blockFailed[this.dim].delete(id); }
     }
     this.prevFlags[this.dim] = next;
     this.buildTiles();
@@ -159,7 +164,7 @@ export class MapView {
   setTool(tool) {
     this.tool = tool;
     for (const b of this.toolSeg.children) b.classList.toggle('active', b.dataset.tool === tool);
-    this.canvas.style.cursor = this.pasting ? 'copy' : tool === 'select' ? 'crosshair' : 'grab';
+    this.canvas.style.cursor = this.pasting || this.blockPick ? 'copy' : tool === 'select' ? 'crosshair' : 'grab';
   }
 
   // -------------------------------------------------------------------------
@@ -511,6 +516,29 @@ export class MapView {
       ctx.setLineDash([]);
       ctx.lineWidth = 1;
     }
+    // The box of blocks being copied, and where a block paste goes (in blocks, so /16 for chunks).
+    const rect = (x0, z0, w, d, colour, dash) => {
+      const [sx, sy] = this.toScreen(x0 / 16, z0 / 16);
+      const [ex, ey] = this.toScreen((x0 + w) / 16, (z0 + d) / 16);
+      ctx.fillStyle = colour + '33';
+      ctx.fillRect(sx, sy, ex - sx, ey - sy);
+      ctx.strokeStyle = colour;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(dash);
+      ctx.strokeRect(sx, sy, Math.max(ex - sx, 2), Math.max(ey - sy, 2));
+      ctx.setLineDash([]);
+      ctx.lineWidth = 1;
+    };
+    const bf = this.bf, nums = (...k) => k.every((n) => bf[n] !== '' && !Number.isNaN(Number(bf[n])));
+    if (this.showBlockBox && nums('x0', 'z0', 'x1', 'z1')) {
+      const x0 = Math.min(+bf.x0, +bf.x1), z0 = Math.min(+bf.z0, +bf.z1);
+      rect(x0, z0, Math.abs(bf.x1 - bf.x0) + 1, Math.abs(bf.z1 - bf.z0) + 1, '#1f9e89', [5, 3]);
+    }
+    if (this.blockClip) {
+      const [w, , d] = this.bf.turn & 1 ? [this.blockClip.size[2], 0, this.blockClip.size[0]] : this.blockClip.size;
+      if (this.blockPick && this.hoverBlock) rect(this.hoverBlock[0], this.hoverBlock[1], w, d, '#f0a020', []);
+      else if (nums('px', 'pz')) rect(+bf.px, +bf.pz, w, d, '#f0a020', [6, 4]);
+    }
     // Where a paste would land
     if (this.pasting && this.hover && this.clip) {
       const [hx, hz] = this.hover;
@@ -653,7 +681,7 @@ export class MapView {
       const [sx, sy] = pos(e);
       // Ctrl (⌘ on a Mac) adds to the selection; Alt takes out of it.
       const mode = e.ctrlKey || e.metaKey ? 'add' : e.altKey ? 'remove' : 'new';
-      const selecting = !this.pasting && (this.tool === 'select' || e.shiftKey || mode !== 'new');
+      const selecting = !this.pasting && !this.blockPick && (this.tool === 'select' || e.shiftKey || mode !== 'new');
       drag = { sx, sy, cx: this.view.cx, cz: this.view.cz, selecting, moved: false, mode };
       if (!selecting && !this.pasting) cv.style.cursor = 'grabbing';
     });
@@ -661,6 +689,8 @@ export class MapView {
       const [sx, sy] = pos(e);
       const [fx, fz] = this.toChunk(sx, sy);
       const x = Math.floor(fx), z = Math.floor(fz);
+      this.hoverBlock = [Math.floor(fx * 16), Math.floor(fz * 16)];
+      if (this.blockPick) this.draw();
       const hp = drag ? null : this.playerAt(sx, sy);
       if (hp !== this.hoverPlayer) {
         this.hoverPlayer = hp;
@@ -691,7 +721,8 @@ export class MapView {
         const [fx, fz] = this.toChunk(sx, sy);
         const x = Math.floor(fx), z = Math.floor(fz);
         const player = this.playerAt(sx, sy);
-        if (player) this.app.showPlayer(player.key);
+        if (this.blockPick) this.pickBlockSpot(Math.floor(fx * 16), Math.floor(fz * 16));
+        else if (player) this.app.showPlayer(player.key);
         else if (this.pasting) this.pasteAt(x, z);
         else {
           this.addToSelection(area(x, z, x, z, drag.mode === 'remove'), drag.mode);
@@ -924,7 +955,8 @@ export class MapView {
       h('p', { style: { marginTop: 0 } }, 'Drag to move, scroll to zoom. To select, use the Select tool or hold Shift while dragging. Hold Ctrl (⌘ on a Mac) while dragging or clicking to add more to the selection, or Alt to take some out. Click one chunk to look inside it, or a player\'s dot to open their inventory.'),
       h('p', { style: { marginBottom: 0 } }, 'Regenerated chunks come back fresh from the world seed the next time a player comes near. Builds, chests, signs and mobs in them are removed.'));
 
-    if (!s || this.pasting) { clear(this.side, head, clipCard, form, seedCard, help); return; }
+    const blockCard = this.blockCard();
+    if (!s || this.pasting) { clear(this.side, head, clipCard, blockCard, form, seedCard, help); return; }
 
     const picked = this.selectedChunks();
     const del = picked.filter((i) => this.chunks[i + 3] & FLAG_DELETED).length;
@@ -971,7 +1003,7 @@ export class MapView {
         }, 'Undo regenerate') : null,
         h('button', { class: 'ghost', onclick: () => { this.sel = null; this.renderSide(); this.draw(); } }, 'Clear')));
 
-    clear(this.side, head, selCard, clipCard, form, seedCard, help);
+    clear(this.side, head, selCard, clipCard, blockCard, form, seedCard, help);
 
     if (singleChunk && picked.length === 1) {
       const detail = await this.app.call('chunkDetail', { dim: this.dim, x: b.x0, z: b.z0 });
@@ -992,6 +1024,156 @@ export class MapView {
         ] : null);
       this.side.insertBefore(card, clipCard);
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Copying and pasting a box of blocks (any size, any height)
+
+  blockCard() {
+    const bf = this.bf;
+    this.showBlockBox = true;
+    const num = (k, ph, w = '72px') => h('input', { type: 'number', step: 1, placeholder: ph, value: bf[k], style: { width: w }, oninput: (e) => { bf[k] = e.target.value; this.draw(); } });
+    const check = (k, label, title) => h('label', { class: 'check small-text', title }, h('input', { type: 'checkbox', checked: bf[k], onchange: (e) => { bf[k] = e.target.checked; } }), ' ', label);
+    const b = this.sel && selectionBounds(this.sel);
+    const fromSelection = () => {
+      Object.assign(bf, { x0: b.x0 * 16, z0: b.z0 * 16, x1: b.x1 * 16 + 15, z1: b.z1 * 16 + 15 });
+      if (bf.y0 === '') bf.y0 = this.dim === 0 ? -64 : 0;
+      if (bf.y1 === '') bf.y1 = this.dim === 0 ? 319 : this.dim === 1 ? 127 : 255;
+      this.renderSide();
+      this.draw();
+    };
+    const fileInput = h('input', { type: 'file', accept: '.mcstructure', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) this.loadStructure(f); } });
+    const copyPart = h('div', {},
+      h('div', { class: 'coord-form block-form' },
+        h('span', {}, 'From'), num('x0', 'x'), num('y0', 'y'), num('z0', 'z'),
+        h('span', {}, 'To'), num('x1', 'x'), num('y1', 'y'), num('z1', 'z')),
+      check('leaveOutWater', 'Leave out water', 'The sea around and inside a ship stays behind'),
+      check('leaveOutNatural', 'Leave out natural blocks (stone, dirt, sand, gravel…)', 'Only what people built comes along, not the ground it stands on'),
+      check('entities', 'Bring mobs, armor stands and paintings', null),
+      h('div', { class: 'row', style: { marginTop: '8px' } },
+        h('button', { class: 'primary', onclick: () => this.copyBlockBox() }, 'Copy blocks'),
+        b ? h('button', { onclick: fromSelection, title: 'Use the selected chunks for X and Z' }, 'Use selection') : null,
+        h('label', { class: 'button', title: 'Open a structure file (.mcstructure) saved from Koho Editor or from a structure block' }, 'Open .mcstructure…', fileInput)));
+
+    const c = this.blockClip;
+    let pastePart = null;
+    if (c) {
+      const turnSel = h('select', { onchange: (e) => { bf.turn = Number(e.target.value); this.draw(); } },
+        [['No turn', 0], ['A quarter turn clockwise', 1], ['Half a turn', 2], ['A quarter turn anticlockwise', 3]].map(([t, v]) => h('option', { value: v, selected: bf.turn === v }, t)));
+      const airSel = h('select', { onchange: (e) => { bf.air = e.target.value; } },
+        [['Leave what\'s there (a sunken ship fills with water)', 'keep'], ['Clear it to air', 'clear'], ['Fill it with water', 'water']].map(([t, v]) => h('option', { value: v, selected: bf.air === v }, t)));
+      pastePart = h('div', { class: 'clip-card', style: { marginTop: '12px' } },
+        h('div', { class: 'small-text' }, h('b', {}, `Copied: ${c.size.join(' × ')} blocks`), ` (${fmt(c.count)} blocks${c.blockEntities ? `, ${fmt(c.blockEntities)} chests and signs` : ''}${c.entities ? `, ${fmt(c.entities)} entit${c.entities === 1 ? 'y' : 'ies'}` : ''})`),
+        h('div', { class: 'muted small-text' }, c.dim != null ? `From ${c.origin.join(', ')} in the ${DIM_NAMES[c.dim]}${c.from ? ` of ${c.from}` : ''}` : `From ${c.from}`),
+        h('div', { class: 'coord-form block-form', style: { marginTop: '8px' } }, h('span', {}, 'Paste at'), num('px', 'x'), num('py', 'y'), num('pz', 'z')),
+        h('p', { class: 'muted small-text', style: { margin: '2px 0 6px' } }, 'The copy\'s lowest north-west corner goes here. Pick the spot on the map, then type the height.'),
+        h('label', { class: 'field small-text' }, h('span', { class: 'k' }, 'Turn'), turnSel),
+        h('label', { class: 'field small-text' }, h('span', { class: 'k' }, 'Where the copy has air'), airSel),
+        h('div', { class: 'row', style: { marginTop: '8px' } },
+          h('button', { onclick: () => (this.blockPick ? this.stopBlockPick() : this.startBlockPick()) }, this.blockPick ? 'Cancel picking' : 'Pick spot on map'),
+          h('button', { class: 'primary', onclick: () => this.pasteBlockBox() }, 'Paste blocks'),
+          h('button', { onclick: () => this.saveStructure(), title: 'Save the copy as a structure file, to paste into another world' }, 'Save as .mcstructure')));
+    }
+    return h('div', { class: 'card' },
+      h('h3', {}, 'Copy blocks (any size, any height)'),
+      h('p', { class: 'muted small-text', style: { marginTop: 0 } }, 'For part of a build, like a ship without the sea under it. Type the two opposite corners in block coordinates, or select chunks and choose Use selection, then narrow the height. The copy is trimmed to what\'s actually in the box.'),
+      copyPart, pastePart);
+  }
+
+  async copyBlockBox() {
+    const bf = this.bf;
+    const keys = ['x0', 'y0', 'z0', 'x1', 'y1', 'z1'];
+    if (keys.some((k) => bf[k] === '' || Number.isNaN(Number(bf[k])))) { toast('Fill in both corners: x, y and z.', true); return; }
+    const box = Object.fromEntries(keys.map((k) => [k, Math.floor(Number(bf[k]))]));
+    try {
+      this.blockClip = await this.app.call('copyBlocks', { dim: this.dim, box, opts: { leaveOutWater: bf.leaveOutWater, leaveOutNatural: bf.leaveOutNatural, entities: bf.entities } });
+      const c = this.blockClip;
+      const notes = [];
+      if (c.missing) notes.push(`${fmt(c.missing)} chunk${c.missing === 1 ? '' : 's'} in the box ${c.missing === 1 ? 'hasn\'t' : 'haven\'t'} been generated`);
+      if (c.oldFormat) notes.push(`${fmt(c.oldFormat)} section${c.oldFormat === 1 ? ' is' : 's are'} in the pre-2018 format and couldn't be copied (open the world in the game and walk there once to update ${c.oldFormat === 1 ? 'it' : 'them'})`);
+      toast(`Copied ${c.size.join(' × ')} blocks (${fmt(c.count)} blocks).${notes.length ? ' ' + notes.join('; ') + '.' : ''}`, !!c.oldFormat);
+      this.renderSide();
+      this.draw();
+    } catch (e) { toast(e.message, true); }
+  }
+
+  startBlockPick() {
+    this.blockPick = true;
+    this.banner.hidden = false;
+    clear(this.banner,
+      h('span', {}, 'Click where the copy\'s north-west corner should go.'),
+      h('button', { class: 'small', onclick: () => this.stopBlockPick() }, 'Cancel (Esc)'));
+    this.setTool(this.tool);
+    this.renderSide();
+  }
+
+  stopBlockPick() {
+    this.blockPick = false;
+    this.banner.hidden = true;
+    this.setTool(this.tool);
+    this.renderSide();
+    this.draw();
+  }
+
+  pickBlockSpot(x, z) {
+    this.bf.px = x;
+    this.bf.pz = z;
+    this.stopBlockPick();
+    toast(`Corner at ${x}, ${z}. Now type the height and choose Paste blocks.`);
+  }
+
+  async pasteBlockBox() {
+    const bf = this.bf, c = this.blockClip;
+    if (['px', 'py', 'pz'].some((k) => bf[k] === '' || Number.isNaN(Number(bf[k])))) { toast('Choose where to paste: x, y and z.', true); return; }
+    const at = [bf.px, bf.py, bf.pz].map((v) => Math.floor(Number(v)));
+    const size = bf.turn & 1 ? [c.size[2], c.size[1], c.size[0]] : c.size;
+    const turn = ['', ', turned a quarter clockwise', ', turned half way round', ', turned a quarter anticlockwise'][bf.turn];
+    const ok = await confirmBox({
+      title: `Paste ${size.join(' × ')} blocks here?`,
+      body: [
+        `From ${at.join(', ')} to ${at.map((v, i) => v + size[i] - 1).join(', ')} in the ${DIM_NAMES[this.dim]}${turn}.`,
+        bf.air === 'keep' ? 'The copy\'s blocks replace what\'s there. Where the copy has air, what\'s there stays, so water fills a ship set down underwater, and stairs and fences in the water come out waterlogged.'
+          : bf.air === 'clear' ? 'Everything in the box is replaced, the copy\'s air too.' : 'Everything in the box is replaced, and the copy\'s air becomes water.',
+        bf.entities && c.entities ? `${fmt(c.entities)} entit${c.entities === 1 ? 'y comes' : 'ies come'} along.` : null,
+        'Nothing happens to your world until you save it, and you can undo this before then.',
+      ].filter(Boolean),
+      ok: 'Paste blocks',
+    });
+    if (!ok) return;
+    try {
+      const r = await this.app.call('pasteBlocks', { dim: this.dim, at, opts: { air: bf.air, turn: bf.turn, entities: bf.entities } });
+      await this.app.refreshPending();
+      const notes = [];
+      if (r.missing) notes.push(`${fmt(r.missing)} blocks fell in chunks that haven't been generated yet, so they were left out (walk there in the game first)`);
+      if (r.unreadable) notes.push(`${fmt(r.unreadable)} blocks fell in sections that couldn't be read, so they were left out`);
+      if (r.outside) notes.push(`${fmt(r.outside)} blocks were above or below the world, so they were left out`);
+      if (!r.id) { toast(notes.length ? `Nothing was pasted: ${notes.join('; ')}.` : 'Nothing was pasted.', true); return; }
+      toast(`Pasted ${fmt(r.placed)} blocks${r.entities ? ` and ${fmt(r.entities)} entit${r.entities === 1 ? 'y' : 'ies'}` : ''}.${notes.length ? ' ' + notes.join('; ') + '.' : ''} Save the world to keep them.`, notes.length > 0);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  async saveStructure() {
+    try {
+      const blob = await this.app.call('blockClipFile');
+      const c = this.blockClip;
+      const name = `${(c.from || 'blocks').replace(/[\\/:*?"<>|]+/g, '_')} ${c.size.join('x')}.mcstructure`;
+      const url = URL.createObjectURL(blob);
+      const a = h('a', { href: url, download: name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      toast(`Saved ${name} (${formatBytes(blob.size)}).`);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  async loadStructure(file) {
+    try {
+      this.blockClip = await this.app.call('loadBlockClip', { file });
+      toast(`Opened ${file.name}: ${this.blockClip.size.join(' × ')} blocks.`);
+      this.renderSide();
+      this.draw();
+    } catch (e) { toast(e.message, true); }
   }
 
   coordForm() {
