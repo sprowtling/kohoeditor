@@ -64,6 +64,16 @@ changes, and save it again.
   looks, health and whatever they carry, and still belong to their owners,
   who are found again by Microsoft account once they've joined the new
   world (or choose the owner yourself).
+- **Dungeons**: dungeons, temples, shipwrecks, strongholds, mineshafts,
+  villages, fortresses and the rest, listed by kind and location, with each
+  one's spawners and chests. Bedrock keeps no list of structures, so they're
+  found by their spawners and by containers whose loot hasn't been rolled yet
+  (the game rolls it the first time someone opens one). Click any slot to
+  put an item in or change it, take a chest's loot roll away so it holds
+  exactly what you put there, give an opened chest a loot table so it fills
+  with fresh loot when it's next opened, or change what a spawner spawns.
+  Places that have been looted and have no spawner can't be found, and ocean
+  monuments have neither, so they aren't listed.
 - **Records**: every other entry in the world's database (villages, maps,
   scoreboard, portals and more), shown as a readable NBT tree. Click a value
   to change it.
@@ -210,10 +220,11 @@ src/lib/export.js     writes the edited world out piece by piece
 src/lib/items.js      readable item names, enchantments, containers
 src/lib/biomes.js     biome names and colours, surface biome sampling
 src/lib/blockmap.js   the block view: reading subchunks, colours, top blocks
-src/lib/scaninfo.js   what the scan notes per record (biomes; which hold books or maps)
-src/lib/collect.js    finding every book, map, named mob and pet, and where it is
+src/lib/scaninfo.js   what the scan notes per record (biomes; which hold books, maps, mobs or loot)
+src/lib/collect.js    finding every book, map, named mob, pet and loot place, and where it is
 src/lib/carrier.js    the pet carrier: picking pets up, carrier files, setting them down
-src/views/art.js, src/views/library.js, src/views/pets.js   the Art, Library and Pets tabs
+src/views/art.js, src/views/library.js, src/views/pets.js, src/views/dungeons.js   the Art, Library, Pets and Dungeons tabs
+src/views/itemform.js the item editor and slot grids shared by players and chests
 src/mapworker.js      helper workers that draw the block view in parallel
 vendor/fflate.js      zlib decompression (MIT licence)
 vendor/seedgen.wasm   cubiomes' biome generator, built by tools/seedgen/build.sh (MIT licence)

@@ -1,8 +1,8 @@
 // What the scan notes about each record as it reads the database once:
 // a biome sample for chunk biome records (see biomes.js), and for records
 // that can hold items (block entities, entities), whether they contain any
-// books or maps, or a named or tamed mob, so the Library, Art and Pets tabs
-// only have to read those.
+// books or maps, a named or tamed mob, or loot waiting to be rolled or a
+// spawner, so the Library, Art, Pets and Dungeons tabs only have to read those.
 
 import { extractSurface } from './biomes.js';
 import { utf8 } from './bytes.js';
@@ -11,6 +11,7 @@ export const HOLDS_BOOKS = 1;
 export const HOLDS_MAPS = 2;
 export const HOLDS_NAMED = 4;
 export const HOLDS_TAMED = 8;
+export const HOLDS_LOOT = 16;
 
 // NBT as stored: a string tag "CustomName" (type 8, name length 10), and a
 // byte tag "IsTamed" (type 1, name length 7) set to 1.
@@ -21,6 +22,10 @@ const NEEDLES = [
   [utf8('written_book'), HOLDS_BOOKS],
   [utf8('writable_book'), HOLDS_BOOKS],
   [utf8('filled_map'), HOLDS_MAPS],
+  // Containers whose loot hasn't been rolled yet name their loot table; spawners are block entities too.
+  [utf8('LootTable'), HOLDS_LOOT],
+  [utf8('MobSpawner'), HOLDS_LOOT],
+  [utf8('TrialSpawner'), HOLDS_LOOT],
 ];
 const ACTOR_PREFIX = utf8('actorprefix');
 

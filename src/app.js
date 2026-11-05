@@ -8,6 +8,7 @@ import { WorldView } from './views/world.js';
 import { ArtView } from './views/art.js';
 import { LibraryView } from './views/library.js';
 import { PetsView } from './views/pets.js';
+import { DungeonsView } from './views/dungeons.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -51,11 +52,12 @@ const BUSY_LABELS = {
   items: 'Finding every book and map',
   murals: 'Putting murals together',
   mobs: 'Finding named mobs and pets',
+  loot: 'Finding dungeons and loot',
   carrierSetDown: 'Setting pets down',
   carrierLoad: 'Opening the pet carrier',
   deleteRecords: 'Saving',
   players: 'Reading players',
-  setItem: 'Saving', editRecord: 'Saving', editLevelDat: 'Saving', deleteRecord: 'Saving', revertRecord: 'Undoing',
+  setItem: 'Saving', setContainerItem: 'Saving', setLoot: 'Saving', setSpawnerMob: 'Saving', editRecord: 'Saving', editLevelDat: 'Saving', deleteRecord: 'Saving', revertRecord: 'Undoing',
 };
 
 // A screen-covering "working on it" panel for slow calls. It appears only if a
@@ -207,7 +209,7 @@ function showApp() {
   $('pending-button').hidden = false;
   $('world-title').textContent = app.info.levelName ?? '';
   document.title = `${app.info.levelName ?? 'World'} · Koho Editor`;
-  for (const [name, View] of Object.entries({ players: PlayersView, map: MapView, art: ArtView, library: LibraryView, pets: PetsView, records: RecordsView, world: WorldView })) {
+  for (const [name, View] of Object.entries({ players: PlayersView, map: MapView, art: ArtView, library: LibraryView, pets: PetsView, dungeons: DungeonsView, records: RecordsView, world: WorldView })) {
     app.views[name] = new View($('view-' + name), app);
   }
   app.refreshPending();

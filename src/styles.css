@@ -227,6 +227,7 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .field > button { justify-self: start; }
 .ench-row select { flex: 1; }
 .contents { margin-top: 10px; padding: 8px 10px; background: var(--panel-2); border-radius: 6px; }
+.loot-note { margin: 8px 0 10px; padding: 8px 10px; background: var(--panel-2); border-radius: 6px; }
 .contents ul { margin: 4px 0; padding-left: 18px; }
 .slot.empty-slot { cursor: pointer; }
 .slot.empty-slot:hover { border-color: var(--muted); }

@@ -236,6 +236,10 @@ const methods = {
   },
   murals: () => world.murals(),
   mobs: () => world.mobs(),
+  loot: () => world.loot(),
+  setContainerItem: ({ key, index, slot, item }) => world.setContainerItem(key, index, slot, item),
+  setLoot: ({ key, index, table }) => world.setLoot(key, index, table),
+  setSpawnerMob: ({ key, index, mob }) => world.setSpawnerMob(key, index, mob),
   carrierInfo: () => carrierInfo(),
   carrierAdd: ({ picks }) => {
     const have = new Set(carrier.map((p) => `${p.from?.world}|${p.from?.recordKey}|${p.from?.index}`));

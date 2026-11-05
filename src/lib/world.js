@@ -15,7 +15,7 @@ import { summarizePlayer } from './items.js';
 import { extractSurface } from './biomes.js';
 import { extractScanInfo, HOLDS_BOOKS, HOLDS_MAPS } from './scaninfo.js';
 import { renderChunk, blockAt } from './blockmap.js';
-import { collectItems, collectMobs } from './collect.js';
+import { collectItems, collectMobs, collectLoot } from './collect.js';
 import { Reader, Writer, toHex, fromHex, utf8, fromUtf8, printableKey } from './bytes.js';
 import { deflateSync, inflateSync } from '../../vendor/fflate.js';
 import { crc32 } from './crc.js';
@@ -480,49 +480,75 @@ export class World {
       entry = list.v[slot];
     }
     if (!entry) { entry = emptyItem(slot); list.v.push(entry); }
-    if (!item) {
-      const fresh = emptyItem(bySlot ? slot : null);
-      entry.v = fresh.v;
-    } else {
-      const id = String(item.id ?? '').trim();
-      if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id)) throw new Error('Item ids look like minecraft:diamond_sword.');
-      const count = Number(item.count);
-      if (!Number.isInteger(count) || count < 1 || count > 64) throw new Error('The count must be a whole number from 1 to 64.');
-      const damage = Number(item.damage ?? 0);
-      if (!Number.isInteger(damage) || damage < 0 || damage > 32767) throw new Error('Damage must be a whole number from 0 to 32767.');
-      if (val(entry, 'Name') !== id) {
-        // A different item: start clean so nothing from the old one carries over.
-        entry.v = entry.v.filter((c) => !['tag', 'Block', 'CanPlaceOn', 'CanDestroy'].includes(c.n));
-      }
-      setChild(entry, 'Name', T.String, id);
-      setChild(entry, 'Count', T.Byte, count);
-      setChild(entry, 'Damage', T.Short, damage);
-      if (bySlot) setChild(entry, 'Slot', T.Byte, slot);
-      if (!child(entry, 'WasPickedUp')) setChild(entry, 'WasPickedUp', T.Byte, 0);
-      let tag = child(entry, 'tag');
-      if (!tag) { tag = { n: 'tag', t: T.Compound, v: [] }; entry.v.push(tag); }
-      const enchants = (item.enchants ?? []).filter((e) => e && e.id !== '' && e.id != null);
-      tag.v = tag.v.filter((c) => c.n !== 'ench');
-      if (enchants.length) {
-        tag.v.push({ n: 'ench', t: T.List, et: T.Compound, v: enchants.map((e) => {
-          const eid = Number(e.id), lvl = Number(e.level);
-          if (!Number.isInteger(eid) || eid < 0 || eid > 255) throw new Error('Unknown enchantment.');
-          if (!Number.isInteger(lvl) || lvl < 1 || lvl > 255) throw new Error('Enchantment levels go from 1 to 255.');
-          return { t: T.Compound, v: [{ n: 'id', t: T.Short, v: eid }, { n: 'lvl', t: T.Short, v: lvl }] };
-        }) });
-      }
-      let display = child(tag, 'display');
-      const name = (item.customName ?? '').trim();
-      if (name) {
-        if (!display) { display = { n: 'display', t: T.Compound, v: [] }; tag.v.push(display); }
-        setChild(display, 'Name', T.String, name);
-      } else if (display) {
-        display.v = display.v.filter((c) => c.n !== 'Name');
-        if (!display.v.length) tag.v = tag.v.filter((c) => c !== display);
-      }
-      if (!tag.v.length) entry.v = entry.v.filter((c) => c !== tag);
-    }
+    applyItem(entry, item, bySlot ? slot : null);
     this.recordChange(keyHex, serializeAll(roots, rest));
+  }
+
+  // -------------------------------------------------------------------------
+  // Dungeons: containers and spawners in generated places (see collect.js)
+
+  // Every place with loot not yet rolled, or a spawner. Cached until something changes.
+  loot() {
+    if (!this.lootCache || this.lootCacheEdits !== this.editVersion) {
+      this.lootCache = collectLoot(this);
+      this.lootCacheEdits = this.editVersion;
+    }
+    return this.lootCache;
+  }
+
+  // Changes one block entity or entity among the roots of a record, then saves the record.
+  changeRoot(keyHex, index, change) {
+    const value = this.get(fromHex(keyHex));
+    if (!value) throw new Error('That record no longer exists.');
+    const { roots, rest } = parseAll(value);
+    const root = roots[index];
+    if (!root || root.t !== T.Compound) throw new Error('That container is no longer there.');
+    change(root);
+    this.recordChange(keyHex, serializeAll(roots, rest));
+  }
+
+  // Puts an item in a container's slot (a chest, barrel, minecart chest...), or empties it.
+  setContainerItem(keyHex, index, slot, item) {
+    if (!Number.isInteger(slot) || slot < 0 || slot > 53) throw new Error('No such slot.');
+    this.changeRoot(keyHex, index, (root) => {
+      let list = child(root, 'Items');
+      if (!list || list.t !== T.List) {
+        root.v = root.v.filter((c) => c.n !== 'Items');
+        list = { n: 'Items', t: T.List, et: T.Compound, v: [] };
+        root.v.push(list);
+      }
+      list.et = T.Compound;
+      const at = list.v.findIndex((c) => val(c, 'Slot') === slot);
+      if (!item) { if (at >= 0) list.v.splice(at, 1); return; }
+      const entry = at >= 0 ? list.v[at] : emptyItem(slot);
+      applyItem(entry, item, slot);
+      if (at < 0) list.v.push(entry);
+    });
+  }
+
+  // Gives a container a loot table, rolled by the game when it's next opened,
+  // or (table = null) takes it away so only what's in it stays.
+  setLoot(keyHex, index, table) {
+    this.changeRoot(keyHex, index, (root) => {
+      root.v = root.v.filter((c) => c.n !== 'LootTable' && c.n !== 'LootTableSeed');
+      if (!table) return;
+      let path = String(table).trim();
+      if (!/^[a-z0-9_./-]+$/.test(path)) throw new Error('Loot tables look like loot_tables/chests/simple_dungeon.json.');
+      if (!path.startsWith('loot_tables/')) path = 'loot_tables/' + (path.includes('/') ? '' : 'chests/') + path;
+      if (!path.endsWith('.json')) path += '.json';
+      root.v.push({ n: 'LootTable', t: T.String, v: path }, { n: 'LootTableSeed', t: T.Int, v: (Math.random() * 2 ** 31) | 0 });
+    });
+  }
+
+  // Changes the mob a spawner spawns.
+  setSpawnerMob(keyHex, index, mob) {
+    let id = String(mob ?? '').trim();
+    if (!id.includes(':')) id = 'minecraft:' + id;
+    if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id)) throw new Error('Mob ids look like minecraft:zombie.');
+    this.changeRoot(keyHex, index, (root) => {
+      if (val(root, 'id') !== 'MobSpawner') throw new Error('That isn\'t a spawner.');
+      setChild(root, 'EntityIdentifier', T.String, id);
+    });
   }
 
   // -------------------------------------------------------------------------
@@ -897,6 +923,54 @@ function emptyItem(slot) {
   if (slot !== null) v.push({ n: 'Slot', t: T.Byte, v: slot });
   v.push({ n: 'WasPickedUp', t: T.Byte, v: 0 });
   return { t: T.Compound, v };
+}
+
+// Fills an item entry in place, or empties it (item = null). slot: its Slot
+// field, or null for lists where the position is the slot.
+// item: { id, count, damage, customName, enchants: [{ id, level }] }
+function applyItem(entry, item, slot) {
+  if (!item) {
+    const fresh = emptyItem(slot);
+    entry.v = fresh.v;
+  } else {
+    const id = String(item.id ?? '').trim();
+    if (!/^[a-z0-9_.-]+:[a-z0-9_./-]+$/.test(id)) throw new Error('Item ids look like minecraft:diamond_sword.');
+    const count = Number(item.count);
+    if (!Number.isInteger(count) || count < 1 || count > 64) throw new Error('The count must be a whole number from 1 to 64.');
+    const damage = Number(item.damage ?? 0);
+    if (!Number.isInteger(damage) || damage < 0 || damage > 32767) throw new Error('Damage must be a whole number from 0 to 32767.');
+    if (val(entry, 'Name') !== id) {
+      // A different item: start clean so nothing from the old one carries over.
+      entry.v = entry.v.filter((c) => !['tag', 'Block', 'CanPlaceOn', 'CanDestroy'].includes(c.n));
+    }
+    setChild(entry, 'Name', T.String, id);
+    setChild(entry, 'Count', T.Byte, count);
+    setChild(entry, 'Damage', T.Short, damage);
+    if (slot !== null) setChild(entry, 'Slot', T.Byte, slot);
+    if (!child(entry, 'WasPickedUp')) setChild(entry, 'WasPickedUp', T.Byte, 0);
+    let tag = child(entry, 'tag');
+    if (!tag) { tag = { n: 'tag', t: T.Compound, v: [] }; entry.v.push(tag); }
+    const enchants = (item.enchants ?? []).filter((e) => e && e.id !== '' && e.id != null);
+    tag.v = tag.v.filter((c) => c.n !== 'ench');
+    if (enchants.length) {
+      tag.v.push({ n: 'ench', t: T.List, et: T.Compound, v: enchants.map((e) => {
+        const eid = Number(e.id), lvl = Number(e.level);
+        if (!Number.isInteger(eid) || eid < 0 || eid > 255) throw new Error('Unknown enchantment.');
+        if (!Number.isInteger(lvl) || lvl < 1 || lvl > 255) throw new Error('Enchantment levels go from 1 to 255.');
+        return { t: T.Compound, v: [{ n: 'id', t: T.Short, v: eid }, { n: 'lvl', t: T.Short, v: lvl }] };
+      }) });
+    }
+    let display = child(tag, 'display');
+    const name = (item.customName ?? '').trim();
+    if (name) {
+      if (!display) { display = { n: 'display', t: T.Compound, v: [] }; tag.v.push(display); }
+      setChild(display, 'Name', T.String, name);
+    } else if (display) {
+      display.v = display.v.filter((c) => c.n !== 'Name');
+      if (!display.v.length) tag.v = tag.v.filter((c) => c !== display);
+    }
+    if (!tag.v.length) entry.v = entry.v.filter((c) => c !== tag);
+  }
 }
 
 function setChild(compound, name, t, v) {
