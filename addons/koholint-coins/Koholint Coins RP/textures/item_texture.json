@@ -1,0 +1,15 @@
+{
+  "resource_pack_name": "koholint_coins",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "koholint_coin_1": {
+      "textures": "textures/items/koholint/coin_1"
+    },
+    "koholint_coin_2": {
+      "textures": "textures/items/koholint/coin_2"
+    },
+    "koholint_coin_3": {
+      "textures": "textures/items/koholint/coin_3"
+    }
+  }
+}

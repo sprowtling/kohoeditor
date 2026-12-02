@@ -1,0 +1,22 @@
+{
+  "format_version": "1.21.40",
+  "minecraft:item": {
+    "description": {
+      "identifier": "koholint:coin_3",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "koholint_coin_3"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Purple Coin"
+      },
+      "minecraft:max_stack_size": 64
+    }
+  }
+}

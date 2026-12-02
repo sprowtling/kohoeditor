@@ -1,0 +1,26 @@
+{
+  "format_version": "1.20.10",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "koholint:coin_1_from_coin_2"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "koholint:coin_2",
+        "count": 1
+      }
+    ],
+    "result": {
+      "item": "koholint:coin_1",
+      "count": 9
+    },
+    "unlock": [
+      {
+        "item": "minecraft:barrier"
+      }
+    ]
+  }
+}

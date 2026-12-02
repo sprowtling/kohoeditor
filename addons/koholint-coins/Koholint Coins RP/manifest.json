@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Koholint Coins",
+    "description": "Pictures for the coins of Koholint.",
+    "uuid": "7ff6f7e3-d43a-4027-be05-f4dfdd03346d",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      40
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "6c42d5ec-189a-4b33-8ca7-c17879558316",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "dcbf27ca-8a3a-4b3b-81cf-ec40f8c5feec",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
