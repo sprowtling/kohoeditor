@@ -1,0 +1,23 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "bakemon:card_binder",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "bakemon_binder"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Card Binder"
+      },
+      "minecraft:max_stack_size": 1,
+      "bakemon:binder": {}
+    }
+  }
+}

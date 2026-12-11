@@ -1,0 +1,39 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Koholint Bakemon",
+    "description": "Pictures for the Bakemon cards and card dealers of Koholint.",
+    "uuid": "bd9d39cd-6168-4369-8f3c-5e2cd127655d",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      26,
+      0
+    ]
+  },
+  "modules": [
+    {
+      "type": "resources",
+      "uuid": "aeeb0322-057d-44b2-abc4-d5f7d40c8b80",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "uuid": "7f4a8b80-a3ce-471a-914f-95366602c083",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}

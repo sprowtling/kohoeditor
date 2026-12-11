@@ -1,0 +1,372 @@
+{
+  "resource_pack_name": "koholint_bakemon",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "bakemon_card_001": {
+      "textures": "textures/bakemon/icons/001"
+    },
+    "bakemon_card_002": {
+      "textures": "textures/bakemon/icons/002"
+    },
+    "bakemon_card_003": {
+      "textures": "textures/bakemon/icons/003"
+    },
+    "bakemon_card_004": {
+      "textures": "textures/bakemon/icons/004"
+    },
+    "bakemon_card_005": {
+      "textures": "textures/bakemon/icons/005"
+    },
+    "bakemon_card_006": {
+      "textures": "textures/bakemon/icons/006"
+    },
+    "bakemon_card_007": {
+      "textures": "textures/bakemon/icons/007"
+    },
+    "bakemon_card_008": {
+      "textures": "textures/bakemon/icons/008"
+    },
+    "bakemon_card_009": {
+      "textures": "textures/bakemon/icons/009"
+    },
+    "bakemon_card_010": {
+      "textures": "textures/bakemon/icons/010"
+    },
+    "bakemon_card_011": {
+      "textures": "textures/bakemon/icons/011"
+    },
+    "bakemon_card_012": {
+      "textures": "textures/bakemon/icons/012"
+    },
+    "bakemon_card_013": {
+      "textures": "textures/bakemon/icons/013"
+    },
+    "bakemon_card_014": {
+      "textures": "textures/bakemon/icons/014"
+    },
+    "bakemon_card_015": {
+      "textures": "textures/bakemon/icons/015"
+    },
+    "bakemon_card_016": {
+      "textures": "textures/bakemon/icons/016"
+    },
+    "bakemon_card_017": {
+      "textures": "textures/bakemon/icons/017"
+    },
+    "bakemon_card_018": {
+      "textures": "textures/bakemon/icons/018"
+    },
+    "bakemon_card_019": {
+      "textures": "textures/bakemon/icons/019"
+    },
+    "bakemon_card_020": {
+      "textures": "textures/bakemon/icons/020"
+    },
+    "bakemon_card_021": {
+      "textures": "textures/bakemon/icons/021"
+    },
+    "bakemon_card_022": {
+      "textures": "textures/bakemon/icons/022"
+    },
+    "bakemon_card_023": {
+      "textures": "textures/bakemon/icons/023"
+    },
+    "bakemon_card_024": {
+      "textures": "textures/bakemon/icons/024"
+    },
+    "bakemon_card_025": {
+      "textures": "textures/bakemon/icons/025"
+    },
+    "bakemon_card_026": {
+      "textures": "textures/bakemon/icons/026"
+    },
+    "bakemon_card_027": {
+      "textures": "textures/bakemon/icons/027"
+    },
+    "bakemon_card_028": {
+      "textures": "textures/bakemon/icons/028"
+    },
+    "bakemon_card_029": {
+      "textures": "textures/bakemon/icons/029"
+    },
+    "bakemon_card_030": {
+      "textures": "textures/bakemon/icons/030"
+    },
+    "bakemon_card_031": {
+      "textures": "textures/bakemon/icons/031"
+    },
+    "bakemon_card_032": {
+      "textures": "textures/bakemon/icons/032"
+    },
+    "bakemon_card_033": {
+      "textures": "textures/bakemon/icons/033"
+    },
+    "bakemon_card_034": {
+      "textures": "textures/bakemon/icons/034"
+    },
+    "bakemon_card_035": {
+      "textures": "textures/bakemon/icons/035"
+    },
+    "bakemon_card_036": {
+      "textures": "textures/bakemon/icons/036"
+    },
+    "bakemon_card_037": {
+      "textures": "textures/bakemon/icons/037"
+    },
+    "bakemon_card_038": {
+      "textures": "textures/bakemon/icons/038"
+    },
+    "bakemon_card_039": {
+      "textures": "textures/bakemon/icons/039"
+    },
+    "bakemon_card_040": {
+      "textures": "textures/bakemon/icons/040"
+    },
+    "bakemon_card_041": {
+      "textures": "textures/bakemon/icons/041"
+    },
+    "bakemon_card_042": {
+      "textures": "textures/bakemon/icons/042"
+    },
+    "bakemon_card_043": {
+      "textures": "textures/bakemon/icons/043"
+    },
+    "bakemon_card_044": {
+      "textures": "textures/bakemon/icons/044"
+    },
+    "bakemon_card_045": {
+      "textures": "textures/bakemon/icons/045"
+    },
+    "bakemon_card_046": {
+      "textures": "textures/bakemon/icons/046"
+    },
+    "bakemon_card_047": {
+      "textures": "textures/bakemon/icons/047"
+    },
+    "bakemon_card_048": {
+      "textures": "textures/bakemon/icons/048"
+    },
+    "bakemon_card_049": {
+      "textures": "textures/bakemon/icons/049"
+    },
+    "bakemon_card_050": {
+      "textures": "textures/bakemon/icons/050"
+    },
+    "bakemon_card_051": {
+      "textures": "textures/bakemon/icons/051"
+    },
+    "bakemon_card_052": {
+      "textures": "textures/bakemon/icons/052"
+    },
+    "bakemon_card_053": {
+      "textures": "textures/bakemon/icons/053"
+    },
+    "bakemon_card_054": {
+      "textures": "textures/bakemon/icons/054"
+    },
+    "bakemon_card_055": {
+      "textures": "textures/bakemon/icons/055"
+    },
+    "bakemon_card_056": {
+      "textures": "textures/bakemon/icons/056"
+    },
+    "bakemon_card_057": {
+      "textures": "textures/bakemon/icons/057"
+    },
+    "bakemon_card_058": {
+      "textures": "textures/bakemon/icons/058"
+    },
+    "bakemon_card_059": {
+      "textures": "textures/bakemon/icons/059"
+    },
+    "bakemon_card_060": {
+      "textures": "textures/bakemon/icons/060"
+    },
+    "bakemon_card_061": {
+      "textures": "textures/bakemon/icons/061"
+    },
+    "bakemon_card_062": {
+      "textures": "textures/bakemon/icons/062"
+    },
+    "bakemon_card_063": {
+      "textures": "textures/bakemon/icons/063"
+    },
+    "bakemon_card_064": {
+      "textures": "textures/bakemon/icons/064"
+    },
+    "bakemon_card_065": {
+      "textures": "textures/bakemon/icons/065"
+    },
+    "bakemon_card_066": {
+      "textures": "textures/bakemon/icons/066"
+    },
+    "bakemon_card_067": {
+      "textures": "textures/bakemon/icons/067"
+    },
+    "bakemon_card_068": {
+      "textures": "textures/bakemon/icons/068"
+    },
+    "bakemon_card_069": {
+      "textures": "textures/bakemon/icons/069"
+    },
+    "bakemon_card_070": {
+      "textures": "textures/bakemon/icons/070"
+    },
+    "bakemon_card_071": {
+      "textures": "textures/bakemon/icons/071"
+    },
+    "bakemon_card_072": {
+      "textures": "textures/bakemon/icons/072"
+    },
+    "bakemon_card_073": {
+      "textures": "textures/bakemon/icons/073"
+    },
+    "bakemon_card_074": {
+      "textures": "textures/bakemon/icons/074"
+    },
+    "bakemon_card_075": {
+      "textures": "textures/bakemon/icons/075"
+    },
+    "bakemon_card_076": {
+      "textures": "textures/bakemon/icons/076"
+    },
+    "bakemon_card_077": {
+      "textures": "textures/bakemon/icons/077"
+    },
+    "bakemon_card_078": {
+      "textures": "textures/bakemon/icons/078"
+    },
+    "bakemon_card_079": {
+      "textures": "textures/bakemon/icons/079"
+    },
+    "bakemon_card_080": {
+      "textures": "textures/bakemon/icons/080"
+    },
+    "bakemon_card_081": {
+      "textures": "textures/bakemon/icons/081"
+    },
+    "bakemon_card_082": {
+      "textures": "textures/bakemon/icons/082"
+    },
+    "bakemon_card_083": {
+      "textures": "textures/bakemon/icons/083"
+    },
+    "bakemon_card_084": {
+      "textures": "textures/bakemon/icons/084"
+    },
+    "bakemon_card_085": {
+      "textures": "textures/bakemon/icons/085"
+    },
+    "bakemon_card_086": {
+      "textures": "textures/bakemon/icons/086"
+    },
+    "bakemon_card_087": {
+      "textures": "textures/bakemon/icons/087"
+    },
+    "bakemon_card_088": {
+      "textures": "textures/bakemon/icons/088"
+    },
+    "bakemon_card_089": {
+      "textures": "textures/bakemon/icons/089"
+    },
+    "bakemon_card_090": {
+      "textures": "textures/bakemon/icons/090"
+    },
+    "bakemon_card_091": {
+      "textures": "textures/bakemon/icons/091"
+    },
+    "bakemon_card_092": {
+      "textures": "textures/bakemon/icons/092"
+    },
+    "bakemon_card_093": {
+      "textures": "textures/bakemon/icons/093"
+    },
+    "bakemon_card_094": {
+      "textures": "textures/bakemon/icons/094"
+    },
+    "bakemon_card_095": {
+      "textures": "textures/bakemon/icons/095"
+    },
+    "bakemon_card_096": {
+      "textures": "textures/bakemon/icons/096"
+    },
+    "bakemon_card_097": {
+      "textures": "textures/bakemon/icons/097"
+    },
+    "bakemon_card_098": {
+      "textures": "textures/bakemon/icons/098"
+    },
+    "bakemon_card_099": {
+      "textures": "textures/bakemon/icons/099"
+    },
+    "bakemon_card_100": {
+      "textures": "textures/bakemon/icons/100"
+    },
+    "bakemon_card_101": {
+      "textures": "textures/bakemon/icons/101"
+    },
+    "bakemon_card_102": {
+      "textures": "textures/bakemon/icons/102"
+    },
+    "bakemon_card_103": {
+      "textures": "textures/bakemon/icons/103"
+    },
+    "bakemon_card_104": {
+      "textures": "textures/bakemon/icons/104"
+    },
+    "bakemon_card_105": {
+      "textures": "textures/bakemon/icons/105"
+    },
+    "bakemon_card_106": {
+      "textures": "textures/bakemon/icons/106"
+    },
+    "bakemon_card_107": {
+      "textures": "textures/bakemon/icons/107"
+    },
+    "bakemon_card_108": {
+      "textures": "textures/bakemon/icons/108"
+    },
+    "bakemon_card_109": {
+      "textures": "textures/bakemon/icons/109"
+    },
+    "bakemon_card_110": {
+      "textures": "textures/bakemon/icons/110"
+    },
+    "bakemon_card_111": {
+      "textures": "textures/bakemon/icons/111"
+    },
+    "bakemon_card_112": {
+      "textures": "textures/bakemon/icons/112"
+    },
+    "bakemon_card_113": {
+      "textures": "textures/bakemon/icons/113"
+    },
+    "bakemon_card_114": {
+      "textures": "textures/bakemon/icons/114"
+    },
+    "bakemon_card_115": {
+      "textures": "textures/bakemon/icons/115"
+    },
+    "bakemon_card_116": {
+      "textures": "textures/bakemon/icons/116"
+    },
+    "bakemon_card_117": {
+      "textures": "textures/bakemon/icons/117"
+    },
+    "bakemon_card_118": {
+      "textures": "textures/bakemon/icons/118"
+    },
+    "bakemon_card_119": {
+      "textures": "textures/bakemon/icons/119"
+    },
+    "bakemon_card_120": {
+      "textures": "textures/bakemon/icons/120"
+    },
+    "bakemon_binder": {
+      "textures": "textures/bakemon/binder"
+    },
+    "bakemon_booster_pack": {
+      "textures": "textures/bakemon/booster_pack"
+    }
+  }
+}

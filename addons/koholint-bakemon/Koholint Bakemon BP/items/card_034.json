@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "bakemon:card_034",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "bakemon_card_034"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§f#034 Chifoul"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:tags": {
+        "tags": [
+          "bakemon:card"
+        ]
+      },
+      "bakemon:viewer": {}
+    }
+  }
+}

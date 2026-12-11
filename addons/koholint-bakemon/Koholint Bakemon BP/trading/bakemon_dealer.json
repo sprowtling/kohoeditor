@@ -1,0 +1,1965 @@
+{
+  "tiers": [
+    {
+      "total_exp_required": 0,
+      "groups": [
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:booster_pack",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 24,
+              "reward_exp": false
+            }
+          ]
+        },
+        {
+          "num_to_select": 3,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_001",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_002",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_004",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_005",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_007",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_014",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_015",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_016",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_017",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_018",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_020",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_025",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_027",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_031",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_032",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_033",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_034",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_038",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_039",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_042",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_046",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_048",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_049",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_050",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_059",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_064",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_065",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_068",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_073",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_074",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_079",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_080",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_082",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_083",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_087",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_088",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_090",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_100",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_101",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_102",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_103",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_105",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_107",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_109",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_110",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_111",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_113",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_114",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_115",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_118",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 2
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_119",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_120",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            }
+          ]
+        },
+        {
+          "num_to_select": 2,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_003",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_006",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_008",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_009",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_010",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_011",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_012",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_013",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_019",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_021",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_022",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_023",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_024",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_026",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_028",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_029",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_030",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_035",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_036",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_037",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_040",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_041",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_043",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_044",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_045",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_047",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_051",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_052",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_053",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_054",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_055",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_056",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_057",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_058",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_060",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_061",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_062",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_066",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_067",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_069",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_070",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_071",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_075",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_076",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_077",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_078",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_081",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_084",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_085",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_086",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_089",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_104",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_106",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 7
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_112",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_116",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 1
+                },
+                {
+                  "item": "koholint:coin_1",
+                  "quantity": 4
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_117",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            }
+          ]
+        },
+        {
+          "num_to_select": 1,
+          "trades": [
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 3
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_063",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 3
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_072",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 3
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_097",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 3
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_098",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 3
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_099",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            },
+            {
+              "wants": [
+                {
+                  "item": "koholint:coin_2",
+                  "quantity": 3
+                }
+              ],
+              "gives": [
+                {
+                  "item": "bakemon:card_108",
+                  "quantity": 1
+                }
+              ],
+              "max_uses": 1,
+              "reward_exp": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

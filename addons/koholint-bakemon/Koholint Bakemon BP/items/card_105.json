@@ -1,0 +1,28 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "bakemon:card_105",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "bakemon_card_105"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "§f#105 Torch"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:tags": {
+        "tags": [
+          "bakemon:card"
+        ]
+      },
+      "bakemon:viewer": {}
+    }
+  }
+}
