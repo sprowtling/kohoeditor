@@ -5,7 +5,7 @@
 import * as mc from "@minecraft/server";
 import { world, system, ItemStack, EquipmentSlot } from "@minecraft/server";
 import { ActionFormData, FormCancelationReason } from "@minecraft/server-ui";
-import { CARDS, RARITY_NAMES, RARITY_COLOURS } from "./cards.js";
+import { CARDS, RARITY_NAMES, RARITY_COLOURS, CARD_MARK, BINDER_MARK } from "./cards.js";
 
 const CARD_PREFIX = "bakemon:card_";
 const BINDER = "bakemon:card_binder";
@@ -53,7 +53,8 @@ function cardText(c) {
 }
 
 function viewCard(player, c, back) {
-  const form = new ActionFormData().title(title(c)).body(cardText(c)).button("Close", artPath(c));
+  // The marker gives this menu the big-picture card layout (see card_ui.py).
+  const form = new ActionFormData().title(CARD_MARK + title(c)).body(cardText(c)).button("Close", artPath(c));
   if (back) form.button("Back to the binder");
   return show(player, form).then((r) => { if (back && r.selection === 1) back(); });
 }
@@ -112,7 +113,7 @@ async function openBinder(player) {
   const carried = carriedCards(container);
   const carriedCount = carried.reduce((s, x) => s + x.item.amount, 0);
   const total = held.reduce((s, [, n]) => s + n, 0);
-  const form = new ActionFormData().title("Card Binder")
+  const form = new ActionFormData().title(BINDER_MARK + "Card Binder")
     .body(total ? `${total} card${total === 1 ? "" : "s"} · ${held.length} of ${CARDS.length} kinds collected` : "This binder is empty.");
   const actions = [];
   if (carriedCount) { form.button(`Put in the ${carriedCount} card${carriedCount === 1 ? "" : "s"} you're carrying`); actions.push(["fileAll"]); }
@@ -149,7 +150,7 @@ async function cardMenu(player, id, c) {
   if (!found) return;
   const n = found.item.getDynamicProperty(countKey(c.number)) ?? 0;
   if (!n) return;
-  const form = new ActionFormData().title(title(c)).body(`${n} in this binder.\n\n${cardText(c)}`)
+  const form = new ActionFormData().title(CARD_MARK + title(c)).body(`${n} in this binder.\n\n${cardText(c)}`)
     .button("Take one out", artPath(c));
   if (n > 1) form.button(`Take all ${n} out`);
   form.button("Back");

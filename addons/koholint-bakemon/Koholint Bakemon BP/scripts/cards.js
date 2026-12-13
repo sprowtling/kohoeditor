@@ -1,6 +1,7 @@
 // Made by make_pack.py from data/cards.json.
 export const RARITY_NAMES = {"1": "common", "2": "uncommon", "3": "rare", "4": "double rare", "5": "ultra rare", "6": "legendary"};
 export const RARITY_COLOURS = {"1": "§f", "2": "§a", "3": "§9", "4": "§d", "5": "§6", "6": "§c"};
+export const CARD_MARK = "§1§2§3§4", BINDER_MARK = "§1§2§3§5";
 export const CARDS = [
 {
 "number": "001",

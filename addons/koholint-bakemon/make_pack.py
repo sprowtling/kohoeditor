@@ -10,12 +10,13 @@
 
 import json, os, shutil
 from PIL import Image, ImageDraw
+import card_ui
 
 BP, RP = 'Koholint Bakemon BP', 'Koholint Bakemon RP'
 # The pack ids must never change once the add-on is on a world.
 BP_UUID, BP_DATA, BP_SCRIPT = '7f4a8b80-a3ce-471a-914f-95366602c083', '80cf7a30-7762-458f-8da8-7d12e005ad55', '163dc3fb-01b4-4401-a379-152b05d9d7fd'
 RP_UUID, RP_MODULE = 'bd9d39cd-6168-4369-8f3c-5e2cd127655d', 'aeeb0322-057d-44b2-abc4-d5f7d40c8b80'
-VERSION = [1, 0, 0]
+VERSION = [1, 0, 1]
 MIN_ENGINE = [1, 26, 0]
 
 RARITY_NAMES = {1: 'common', 2: 'uncommon', 3: 'rare', 4: 'double rare', 5: 'ultra rare', 6: 'legendary'}
@@ -274,6 +275,7 @@ def main():
         f.write('// Made by make_pack.py from data/cards.json.\n')
         f.write(f'export const RARITY_NAMES = {json.dumps(RARITY_NAMES)};\n')
         f.write(f'export const RARITY_COLOURS = {json.dumps(RARITY_COLOURS, ensure_ascii=False)};\n')
+        f.write(f'export const CARD_MARK = {json.dumps(card_ui.CARD_MARK, ensure_ascii=False)}, BINDER_MARK = {json.dumps(card_ui.BINDER_MARK, ensure_ascii=False)};\n')
         f.write('export const CARDS = ' + json.dumps(script_cards, ensure_ascii=False, indent=0) + ';\n')
 
     # The card dealer's trades: booster packs always, and a few single cards
@@ -363,6 +365,9 @@ def main():
             'spawn_egg': {'base_color': '#5c3e96', 'overlay_color': '#e8c450'},
         }},
     })
+
+    # The card menus' layout (see card_ui.py)
+    write(f'{RP}/ui/server_form.json', card_ui.server_form('src/server_form.vanilla.json'))
 
     # Names
     os.makedirs(f'{RP}/texts', exist_ok=True)

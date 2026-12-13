@@ -98,6 +98,7 @@ shown.length = 0;
 comps['bakemon:viewer'].onUse({ source: player, itemStack: new ItemStack('bakemon:card_001') });
 await settle();
 assert.match(shown[0]._title, /#001 Poteplant/);
+assert.ok(shown[0]._title.startsWith("§1§2§3§4"), "the viewer asks for the card layout");
 assert.match(shown[0]._body, /HP 60 · Ground \/ Grass/);
 assert.match(shown[0]._body, /Plant Seed§r §7\(1 Grass, 1 Ground\)/);
 console.log(shown[0]._body);
