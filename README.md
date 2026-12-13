@@ -10,7 +10,10 @@ changes, and save it again.
   count, damage, custom name and enchantments, put a new item in an empty
   slot, or remove one. Search every player at once for an item (try
   `netherite` or `tnt`). Give players nicknames and notes, or import the
-  spreadsheet you already keep (see *Player names* below).
+  spreadsheet you already keep (see *Player names* below). **Send to spawn**
+  puts one player, or everyone, at the world spawn, optionally forgetting
+  their beds and emptying their inventories. They stay the same players, so
+  their pets stay theirs.
 - **Map**: a top-down map of every chunk that exists in the Overworld, Nether
   and End. Views:
   - **Blocks from above**: the actual top block of every spot, coloured and
@@ -46,7 +49,8 @@ changes, and save it again.
   and blank ones. Name, tag (art, keep, discard) and add notes to each; see
   where every copy is (item frames, chests, shulker boxes, inventories);
   spot duplicates; download one map or a whole set as PNGs (original size or
-  enlarged, pixel-crisp); and clear out maps you don't want. **Murals** puts
+  enlarged, pixel-crisp); and clear out maps you don't want, one at a time,
+  every map a filter shows, or ones you tick (Shift-click ticks a whole run). **Murals** puts
   walls of maps hung side by side in item frames back together as one
   picture, the way it looks standing in front of it, ready to download.
 - **Library**: every written book and book & quill in the world, gathered
@@ -54,7 +58,8 @@ changes, and save it again.
   minecart chests and pack animals (Bedrock keeps no list of books; each one
   lives inside its item). Copies are grouped, the original is marked, and
   each copy says where it is. Read them with their colours and styles, add
-  notes, and download any book, or the whole library, as text.
+  notes, and download any book, or the whole library, as text. Delete a
+  single copy, every copy of a book, or every book you tick.
 - **Pets**: every named mob and every tamed animal (wolves, cats, horses,
   donkeys, parrots…), who it belongs to (matched to the player, nicknames
   and all), where it is right now with a button to the map, and details like

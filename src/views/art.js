@@ -68,6 +68,7 @@ export class ArtView {
     this.filter = notes.get('art:filter') ?? 'all';
     this.query = '';
     this.selected = null;
+    this.checked = new Set(); // map ids ticked for deleting together
     this.images = new Map(); // id -> RGBA bytes
     this.labels = notes.get('maps') ?? {};
     this.content = h('div', { class: 'content art-content' });
@@ -145,7 +146,9 @@ export class ArtView {
         h('button', { onclick: () => this.exportZip(this.shown()) }, 'Download shown as PNGs'),
         h('button', { onclick: () => this.exportLabels() }, 'Download list (CSV)'),
         h('button', { class: 'danger', onclick: () => this.deleteShown() }, 'Delete shown…')),
+      this.checkBar = h('div', { class: 'row art-checkbar' }),
       this.grid);
+    this.renderCheckBar();
     this.renderGrid(list);
     this.renderSide();
   }
@@ -155,22 +158,71 @@ export class ArtView {
     const count = this.content.querySelector('#art-count');
     if (count) count.textContent = `${fmt(list.length)} shown`;
     if (!list.length) { clear(this.grid, h('div', { class: 'empty' }, this.maps.length ? 'No maps match.' : 'This world has no maps.')); return; }
-    clear(this.grid, list.map((m) => {
+    this.gridList = list;
+    clear(this.grid, list.map((m, index) => {
       const canvas = this.images.has(m.id) ? imageCanvas(this.images.get(m.id)) : imageCanvas(m.thumb, 32, 32);
       canvas.dataset.id = m.id;
       if (!this.images.has(m.id)) this.observer.observe(canvas);
       const l = this.label(m.id);
       const held = this.refs[m.id]?.length ?? 0;
       const dupes = (this.byHash.get(m.hash)?.length ?? 1) - 1;
-      return h('button', { class: 'art-card' + (this.selected === m.id ? ' active' : '') + (l.tag ? ' tag-' + l.tag : ''), onclick: () => { this.selected = m.id; this.renderGrid(); this.renderSide(); } },
-        canvas,
-        h('div', { class: 'art-name' }, this.title(m)),
-        h('div', { class: 'art-badges' },
-          m.locked ? h('span', { class: 'badge' }, 'locked') : null,
-          l.tag ? h('span', { class: 'badge ok' }, l.tag) : null,
-          held ? h('span', { class: 'badge' }, `${held} held`) : h('span', { class: 'badge warn' }, 'not held'),
-          dupes ? h('span', { class: 'badge' }, `+${dupes} copies`) : null));
+      const box = h('input', { type: 'checkbox', checked: this.checked.has(m.id), title: 'Tick to delete together (Shift-click ticks everything since the last one)',
+        onclick: (e) => this.tick(index, e.target.checked, e.shiftKey) });
+      return h('div', { class: 'art-cell' + (this.checked.has(m.id) ? ' checked' : ''), dataset: { id: m.id } },
+        h('button', { class: 'art-card' + (this.selected === m.id ? ' active' : '') + (l.tag ? ' tag-' + l.tag : ''), onclick: () => this.select(m.id) },
+          canvas,
+          h('div', { class: 'art-name' }, this.title(m)),
+          h('div', { class: 'art-badges' },
+            m.locked ? h('span', { class: 'badge' }, 'locked') : null,
+            l.tag ? h('span', { class: 'badge ok' }, l.tag) : null,
+            held ? h('span', { class: 'badge' }, `${held} held`) : h('span', { class: 'badge warn' }, 'not held'),
+            dupes ? h('span', { class: 'badge' }, `+${dupes} copies`) : null)),
+        h('label', { class: 'art-check' }, box));
     }));
+  }
+
+  // Showing one map in the side panel, without redrawing every card.
+  select(id) {
+    this.selected = id;
+    for (const el of this.grid.querySelectorAll('.art-card.active')) el.classList.remove('active');
+    this.grid.querySelector(`.art-cell[data-id="${CSS.escape(id)}"] .art-card`)?.classList.add('active');
+    this.renderSide();
+  }
+
+  // Ticking a map's box; with Shift, everything between it and the last one ticked too.
+  tick(index, on, range) {
+    const list = this.gridList;
+    const from = range && this.lastTick !== undefined ? Math.min(this.lastTick, index) : index;
+    const to = range && this.lastTick !== undefined ? Math.max(this.lastTick, index) : index;
+    for (let i = from; i <= to; i++) {
+      const id = list[i].id;
+      if (on) this.checked.add(id); else this.checked.delete(id);
+      const cell = this.grid.querySelector(`.art-cell[data-id="${CSS.escape(id)}"]`);
+      if (cell) { cell.classList.toggle('checked', on); cell.querySelector('input').checked = on; }
+    }
+    this.lastTick = index;
+    this.renderCheckBar();
+  }
+
+  setChecked(ids, on) {
+    for (const id of ids) if (on) this.checked.add(id); else this.checked.delete(id);
+    for (const cell of this.grid.querySelectorAll('.art-cell')) {
+      const c = this.checked.has(cell.dataset.id);
+      cell.classList.toggle('checked', c);
+      cell.querySelector('input').checked = c;
+    }
+    this.renderCheckBar();
+  }
+
+  renderCheckBar() {
+    if (!this.checkBar) return;
+    const n = this.checked.size;
+    clear(this.checkBar,
+      h('span', { class: 'small-text' + (n ? '' : ' muted') }, n ? `${fmt(n)} ticked` : 'Tick maps to delete them together. Shift-click a box to tick everything since the last one.'),
+      h('span', { class: 'spacer' }),
+      h('button', { class: 'small', onclick: () => this.setChecked((this.gridList ?? []).map((m) => m.id), true) }, `Tick all ${fmt(this.gridList?.length ?? 0)} shown`),
+      n ? h('button', { class: 'small', onclick: () => { this.checked.clear(); this.setChecked([], false); } }, 'Untick all') : null,
+      n ? h('button', { class: 'small danger', onclick: () => this.deleteMaps(this.maps.filter((m) => this.checked.has(m.id))) }, `Delete ${fmt(n)} ticked…`) : null);
   }
 
   // Full pictures for cards as they scroll into view, a batch at a time.
@@ -257,6 +309,7 @@ export class ArtView {
     if (!ok) return;
     await this.app.call('deleteRecords', { keys: list.map((m) => m.key), label: `${fmt(list.length)} map${list.length === 1 ? '' : 's'}` });
     if (list.some((m) => m.id === this.selected)) this.selected = null;
+    for (const m of list) this.checked.delete(m.id);
     await this.app.refreshPending();
     toast(`${fmt(list.length)} map${list.length === 1 ? '' : 's'} will be deleted when you save.`);
   }

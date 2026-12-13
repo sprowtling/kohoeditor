@@ -2,7 +2,7 @@
 // inventories, ender chests, chests, shulker boxes, lecterns, item frames and
 // entities. Copies of the same book are grouped, with the original marked.
 
-import { h, clear, toast, fmt, notes } from '../ui.js';
+import { h, clear, toast, fmt, notes, confirmBox } from '../ui.js';
 import { whereRow, whereText } from './where.js';
 import { buildZip } from '../lib/zip.js';
 import { crc32 } from '../lib/crc.js';
@@ -57,6 +57,7 @@ export class LibraryView {
     this.kind = 'all';
     this.selected = null;
     this.page = 0;
+    this.checked = new Set(); // books (by content) ticked for deleting together
     this.labels = notes.get('books') ?? {};
     this.list = h('div', { class: 'sidebar-list' });
     this.content = h('div', { class: 'content' });
@@ -102,12 +103,49 @@ export class LibraryView {
     const copies = this.groups.reduce((n, g) => n + g.copies.length, 0);
     clear(this.list,
       h('div', { class: 'muted small-text', style: { padding: '8px 12px' } }, `${fmt(this.groups.length)} different books, ${fmt(copies)} copies in all${shown.length !== this.groups.length ? ` · ${fmt(shown.length)} shown` : ''}`),
+      this.checkBar(shown),
       shown.map((g) => {
         const original = g.copies.find((c) => c.generation === 0);
-        return h('button', { class: 'list-item' + (g.id === this.selected ? ' active' : ''), onclick: () => { this.selected = g.id; this.page = 0; this.renderList(); this.renderBook(); } },
+        const box = h('input', { type: 'checkbox', checked: this.checked.has(g.id), title: 'Tick to delete together',
+          onclick: (e) => { if (e.target.checked) this.checked.add(g.id); else this.checked.delete(g.id); this.renderList(); } });
+        return h('div', { class: 'book-row' + (this.checked.has(g.id) ? ' checked' : '') }, h('label', { class: 'book-check' }, box), h('button', { class: 'list-item' + (g.id === this.selected ? ' active' : ''), onclick: () => { this.selected = g.id; this.page = 0; this.renderList(); this.renderBook(); } },
           h('div', { class: 'title' }, h('span', {}, this.name(g)), g.kind === 'writable' ? h('span', { class: 'badge' }, 'unsigned') : null, g.copies.length > 1 ? h('span', { class: 'badge' }, `${g.copies.length} copies`) : null),
-          h('div', { class: 'sub' }, g.author ? `by ${plain(g.author)}` : 'Book & quill', ` · ${g.pages.length} page${g.pages.length === 1 ? '' : 's'}`, original ? ' · original found' : ''));
+          h('div', { class: 'sub' }, g.author ? `by ${plain(g.author)}` : 'Book & quill', ` · ${g.pages.length} page${g.pages.length === 1 ? '' : 's'}`, original ? ' · original found' : '')));
       }));
+  }
+
+  checkBar(shown) {
+    const n = [...this.checked].filter((id) => this.groups.some((g) => g.id === id)).length;
+    return h('div', { class: 'row book-checkbar' },
+      n ? h('span', { class: 'small-text' }, `${fmt(n)} ticked`) : h('span', { class: 'muted small-text' }, 'Tick books to delete them together'),
+      h('span', { class: 'spacer' }),
+      shown.length && !n ? h('button', { class: 'small', onclick: () => { for (const g of shown) this.checked.add(g.id); this.renderList(); } }, `Tick all ${fmt(shown.length)}`) : null,
+      n ? h('button', { class: 'small', onclick: () => { this.checked.clear(); this.renderList(); } }, 'Untick') : null,
+      n ? h('button', { class: 'small danger', onclick: () => this.deleteBooks(this.groups.filter((g) => this.checked.has(g.id))) }, 'Delete…') : null);
+  }
+
+  // Deletes books from the world: every copy of each, or just the copies given.
+  async deleteBooks(groups, copies = null) {
+    const list = copies ?? groups.flatMap((g) => g.copies);
+    if (!list.length) return;
+    const one = groups.length === 1;
+    const name = one ? `“${this.name(groups[0])}”` : `${fmt(groups.length)} books`;
+    const what = copies ? (list.length === 1 ? `this copy of ${name}` : `${fmt(list.length)} copies of ${name}`) : `${name} (${fmt(list.length)} cop${list.length === 1 ? 'y' : 'ies'} in all)`;
+    const originals = list.filter((c) => c.generation === 0).length;
+    const ok = await confirmBox({
+      title: `Delete ${what}?`,
+      body: [
+        copies && list.length === 1 ? `It's taken out of ${whereText(list[0].location, this.app)}.` : 'Every copy is taken out of wherever it is: chests, shulker boxes, lecterns, item frames and players\' inventories.',
+        originals ? `${originals === 1 ? 'This includes an original' : `This includes ${originals} originals`}, which can't be copied again once it's gone.` : null,
+        'Nothing changes until you save the world, and you can undo this before then.',
+      ].filter(Boolean),
+      ok: 'Delete', danger: true,
+    });
+    if (!ok) return;
+    const r = await this.app.call('deleteItems', { locations: list.map((c) => c.location), label: `Delete ${what}` });
+    for (const g of groups) if (!copies) this.checked.delete(g.id);
+    await this.app.refreshPending();
+    toast(`${fmt(r.removed)} book${r.removed === 1 ? '' : 's'} will be deleted when you save.`);
   }
 
   renderBook() {
@@ -143,8 +181,14 @@ export class LibraryView {
         this.allPages ? h('div', { class: 'all-pages' }, pages.map((p, i) => h('div', { class: 'book-page' }, h('div', { class: 'page-number muted small-text' }, `Page ${i + 1}`), formatted(p)))) : null),
       h('div', { class: 'card' },
         h('h3', {}, g.copies.length === 1 ? 'Where it is' : `Where the ${g.copies.length} copies are`),
-        g.copies.map((c) => whereRow(c.location, this.app,
-          g.kind === 'written' ? h('span', { class: 'badge' + (c.generation === 0 ? ' ok' : '') }, GENERATION[c.generation] ?? `Copy (${c.generation})`) : null)),
+        g.copies.map((c) => {
+          const row = whereRow(c.location, this.app,
+            g.kind === 'written' ? h('span', { class: 'badge' + (c.generation === 0 ? ' ok' : '') }, GENERATION[c.generation] ?? `Copy (${c.generation})`) : null);
+          row.append(h('button', { class: 'small ghost', title: 'Delete just this copy', onclick: () => this.deleteBooks([g], [c]) }, 'Delete'));
+          return row;
+        }),
+        h('div', { class: 'row', style: { marginTop: '10px' } },
+          h('button', { class: 'small danger', onclick: () => this.deleteBooks([g]) }, g.copies.length === 1 ? 'Delete this book…' : `Delete all ${g.copies.length} copies…`)),
         g.kind === 'written' && !g.copies.some((c) => c.generation === 0)
           ? h('p', { class: 'muted small-text', style: { marginBottom: 0 } }, 'The original isn\'t anywhere in this world (it may have been lost or thrown away); these are copies.') : null));
   }

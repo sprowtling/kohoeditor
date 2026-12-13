@@ -267,6 +267,9 @@ const methods = {
     return { ...r, carrier: carrierInfo() };
   },
   deleteRecords: ({ keys, label }) => world.deleteRecords(keys, label),
+  deleteItems: ({ locations, label }) => world.deleteItems(locations, label),
+  spawnStandingSpot: () => world.spawnStandingSpot(),
+  sendPlayersToSpawn: ({ keys, opts }) => world.sendPlayersToSpawn(keys, opts),
   chunkDetail: ({ dim, x, z }) => world.chunkDetail(dim, x, z),
   deleteChunks: ({ dim, coords }, progress) => world.deleteChunks(dim, coords, (f) => progress(f)),
   restoreChunks: ({ dim, coords }, progress) => world.restoreChunks(dim, coords, (f) => progress(f)),

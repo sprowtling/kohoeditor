@@ -43,17 +43,19 @@ function bookFrom(item, location) {
   return { kind: written ? 'written' : 'writable', title, author, generation, pages, content, location };
 }
 
-// Walks an NBT tree, calling found(item, path) for each book or map item.
-// path names the containers on the way down ("Shulker Box “Lore”", ...).
-function walk(tag, path, found, depth = 0) {
+// Walks an NBT tree, calling found(item, path, at) for each book or map item.
+// path names the containers on the way down ("Shulker Box “Lore”", ...);
+// at is where the item sits: indexes from the record's root down, so it can
+// be found again to delete it.
+function walk(tag, path, found, at, depth = 0) {
   if (!tag || depth > 24) return;
   if (tag.t === T.Compound) {
     const name = val(tag, 'Name');
-    if (typeof name === 'string' && (BOOKS.has(name) || MAP_ITEMS.has(name))) { found(tag, path); return; }
+    if (typeof name === 'string' && (BOOKS.has(name) || MAP_ITEMS.has(name))) { found(tag, path, at); return; }
     const inside = typeof name === 'string' && name ? [...path, itemLabel(tag)] : path;
-    for (const c of tag.v) if (c.t === T.Compound || c.t === T.List) walk(c, inside, found, depth + 1);
+    tag.v.forEach((c, i) => { if (c.t === T.Compound || c.t === T.List) walk(c, inside, found, [...at, i], depth + 1); });
   } else if (tag.t === T.List) {
-    for (const c of tag.v) if (c.t === T.Compound || c.t === T.List) walk(c, path, found, depth + 1);
+    tag.v.forEach((c, i) => { if (c.t === T.Compound || c.t === T.List) walk(c, path, found, [...at, i], depth + 1); });
   }
 }
 
@@ -64,8 +66,8 @@ export function collectItems(world) {
   const books = [];
   const maps = new Map();
   const frames = [];
-  const found = (location) => (item, path) => {
-    const where = { ...location, path };
+  const found = (location) => (item, path, at) => {
+    const where = { ...location, path, at };
     const name = val(item, 'Name');
     if (BOOKS.has(name)) books.push(bookFrom(item, where));
     else {
@@ -86,7 +88,8 @@ export function collectItems(world) {
     const dim = val(root, 'DimensionId') ?? 0;
     const pos = (child(root, 'Pos')?.v ?? []).map((x) => x.v);
     for (const [list, label] of Object.entries(PLAYER_LISTS)) {
-      walk(child(root, list), [], found({ kind: 'player', playerKey: p.key, list: label, dim, pos }));
+      const li = root.v.findIndex((c) => c.n === list);
+      if (li >= 0) walk(root.v[li], [], found({ kind: 'player', playerKey: p.key, list: label, dim, pos }), [0, li]);
     }
   }
 
@@ -100,7 +103,7 @@ export function collectItems(world) {
     try { roots = parseAll(v).roots; } catch { continue; }
     const c = parseChunkKey(key);
     const dim = c ? c.dim : null;
-    for (const root of roots) {
+    roots.forEach((root, ri) => {
       const id = val(root, 'id');
       const identifier = val(root, 'identifier');
       if (c && c.tag === 0x31) {
@@ -113,15 +116,15 @@ export function collectItems(world) {
             if (mapId !== undefined) frames.push({ dim, pos, mapId: String(mapId), rotation: val(root, 'ItemRotation') ?? 0, glow: id === 'GlowItemFrame' });
           }
         }
-        walk(root, [], found(loc));
+        walk(root, [], found(loc), [ri]);
       } else {
         // An entity: stored on its own (actorprefix) or, in older worlds, in its chunk.
         const p = (child(root, 'Pos')?.v ?? []).map((x) => x.v);
         const name = identifier ? prettyName(identifier) : containerName(id);
         const entDim = dim ?? (isActorKey(key) ? world.actorDimension(hex) : null);
-        walk(root, [], found({ kind: 'entity', container: name, dim: entDim, pos: p.map((x) => Math.floor(x)), recordKey: hex }));
+        walk(root, [], found({ kind: 'entity', container: name, dim: entDim, pos: p.map((x) => Math.floor(x)), recordKey: hex }), [ri]);
       }
-    }
+    });
   }
   return { books, maps, frames };
 }

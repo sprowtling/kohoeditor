@@ -60,6 +60,8 @@ const BUSY_LABELS = {
   carrierSetDown: 'Setting pets down',
   carrierLoad: 'Opening the pet carrier',
   deleteRecords: 'Saving',
+  deleteItems: 'Saving',
+  sendPlayersToSpawn: 'Moving players',
   players: 'Reading players',
   setItem: 'Saving', setContainerItem: 'Saving', setLoot: 'Saving', setSpawnerMob: 'Saving', editRecord: 'Saving', editLevelDat: 'Saving', deleteRecord: 'Saving', revertRecord: 'Undoing',
 };

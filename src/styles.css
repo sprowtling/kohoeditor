@@ -285,6 +285,12 @@ input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px s
 .art-content { display: flex; flex-direction: column; gap: 12px; }
 .art-bar { position: sticky; top: -16px; z-index: 2; background: var(--bg); padding: 8px 0; }
 .art-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.art-cell { position: relative; display: flex; }
+.art-cell > .art-card { flex: 1; min-width: 0; }
+.art-check { position: absolute; top: 12px; left: 12px; display: flex; padding: 3px; border-radius: 4px; background: var(--panel); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.art-check input { margin: 0; width: 16px; height: 16px; cursor: pointer; }
+.art-cell.checked > .art-card { border-color: var(--danger); box-shadow: 0 0 0 2px color-mix(in srgb, var(--danger) 30%, transparent); }
+.art-checkbar { padding: 6px 10px; margin-bottom: 10px; border: 1px dashed var(--line); border-radius: 8px; }
 .art-card { display: flex; flex-direction: column; gap: 6px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); text-align: left; white-space: normal; align-items: stretch; }
 .art-card:hover { border-color: var(--muted); }
 .art-card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
@@ -369,3 +375,9 @@ table.kv td:first-child { color: var(--muted); }
   .slot { width: auto; height: auto; aspect-ratio: 1; }
   .world-title { display: none; }
 }
+
+.book-row { display: flex; align-items: stretch; }
+.book-row > .list-item { flex: 1; min-width: 0; }
+.book-check { display: flex; align-items: center; padding: 0 2px 0 10px; cursor: pointer; }
+.book-row.checked > .list-item { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.book-checkbar { padding: 4px 12px 8px; }

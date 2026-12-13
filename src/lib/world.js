@@ -17,7 +17,7 @@ import { extractScanInfo, HOLDS_BOOKS, HOLDS_MAPS } from './scaninfo.js';
 import { renderChunk, blockAt } from './blockmap.js';
 import { collectItems, collectMobs, collectLoot } from './collect.js';
 import { copyBlocks, pasteBlocks } from './blockedit.js';
-import { encodeMcstructure, decodeMcstructure } from './blocks.js';
+import { encodeMcstructure, decodeMcstructure, decodeSubchunk, isAir } from './blocks.js';
 import { Reader, Writer, toHex, fromHex, utf8, fromUtf8, printableKey } from './bytes.js';
 import { deflateSync, inflateSync } from '../../vendor/fflate.js';
 import { crc32 } from './crc.js';
@@ -330,6 +330,61 @@ export class World {
     return this.itemsCache;
   }
 
+  // Takes items out of the world wherever they are: locations as collectItems
+  // gives them (a record and the item's place in it). All in one change.
+  // A dropped item (an item entity) goes as a whole; in armor and offhand the
+  // slot is emptied rather than removed, so the others keep their places.
+  deleteItems(locations, label) {
+    const byRecord = new Map();
+    for (const loc of locations) {
+      const key = loc.kind === 'player' ? loc.playerKey : loc.recordKey;
+      if (!key || !loc.at?.length) continue;
+      if (!byRecord.has(key)) byRecord.set(key, []);
+      byRecord.get(key).push(loc.at);
+    }
+    const op = this.newOp('items', label);
+    let removed = 0;
+    for (const [hex, paths] of byRecord) {
+      const key = fromHex(hex);
+      const value = this.get(key);
+      if (!value) continue;
+      const { roots, rest } = parseAll(value);
+      const dropRoots = new Set();
+      // Last first, so removing one doesn't shift the places of the others.
+      paths.sort((a, b) => { for (let i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) return b[i] - a[i]; return b.length - a.length; });
+      for (const at of paths) {
+        const root = roots[at[0]];
+        if (!root) continue;
+        if (at.length === 2 && val(root, 'identifier') === 'minecraft:item') { dropRoots.add(at[0]); removed++; continue; }
+        let parent = root;
+        for (let i = 1; i < at.length - 1; i++) parent = parent?.v?.[at[i]];
+        const last = at[at.length - 1];
+        if (!parent?.v?.[last]) continue;
+        if (parent.t === T.List && ['Armor', 'Offhand', 'Mainhand'].includes(parent.n)) parent.v[last] = emptyItem(null);
+        else parent.v.splice(last, 1);
+        if (parent.t === T.Compound && val(parent, 'hasBook') !== undefined && !child(parent, 'book')) setChild(parent, 'hasBook', T.Byte, 0);
+        removed++;
+      }
+      const keep = roots.filter((_, i) => !dropRoots.has(i));
+      if (isActorKey(key) && !keep.length) {
+        // A separately stored entity that's gone entirely: also take it off its chunk's list.
+        this.setEdit(op, key, null, 'deleted');
+        const home = this.actorHome(hex);
+        if (home) {
+          const dk = digpKey(home.x, home.z, home.dim);
+          const list = this.get(dk) ?? new Uint8Array(0);
+          const kept = [];
+          for (let j = 0; j + 8 <= list.length; j += 8) if (toHex(actorKey(list.subarray(j, j + 8))) !== hex) kept.push(...list.subarray(j, j + 8));
+          this.setEdit(op, dk, Uint8Array.from(kept), 'deleted');
+        }
+      } else {
+        this.setEdit(op, key, keep.length ? serializeAll(keep, rest) : null, 'items removed');
+      }
+    }
+    if (!op.saved.size) { this.ops.delete(op.id); return { id: null, removed: 0 }; }
+    return { id: op.id, removed };
+  }
+
   // Every named or tamed mob, with its owner and where it is. Cached until something changes.
   mobs() {
     if (!this.mobsCache || this.mobsCacheEdits !== this.editVersion) {
@@ -556,6 +611,65 @@ export class World {
       if (val(root, 'id') !== 'MobSpawner') throw new Error('That isn\'t a spawner.');
       setChild(root, 'EntityIdentifier', T.String, id);
     });
+  }
+
+  // Where a player would stand at the world spawn: on top of the highest
+  // block there, or null when that spot hasn't been generated.
+  spawnStandingSpot() {
+    const ld = this.currentLevelDat();
+    if (!ld) return null;
+    const x = val(ld, 'SpawnX'), y = val(ld, 'SpawnY'), z = val(ld, 'SpawnZ');
+    if (x === undefined || z === undefined) return null;
+    const cx = Math.floor(x / 16), cz = Math.floor(z / 16);
+    const subs = this.chunkSubs(0, cx, cz).sort((a, b) => b - a);
+    const u0 = ((x - cx * 16) << 8) | ((z - cz * 16) << 4);
+    for (const sub of subs) {
+      const v = this.get(chunkKey(cx, cz, 0, TAG_SUBCHUNK, sub));
+      if (!v) continue;
+      let layer;
+      try { layer = decodeSubchunk(v).layers[0]; } catch { continue; }
+      for (let dy = 15; dy >= 0; dy--) {
+        if (!isAir(layer.entries[layer.idx[u0 | dy]])) return { x: x + 0.5, y: sub * 16 + dy + 1, z: z + 0.5, levelDatY: y };
+      }
+    }
+    // Not generated (or nothing there): the world's own spawn height, if it's a real one.
+    return y !== undefined && y > -64 && y < 320 ? { x: x + 0.5, y, z: z + 0.5, levelDatY: y } : null;
+  }
+
+  // Puts players at the world spawn. opts: { emptyInventory, forgetSpawnPoint }.
+  // Their records (and so who they are, and the pets that are theirs) stay.
+  sendPlayersToSpawn(keyHexes, { emptyInventory = false, forgetSpawnPoint = true } = {}) {
+    const spot = this.spawnStandingSpot();
+    if (!spot) throw new Error('The world spawn hasn\'t been generated yet, so there\'s nowhere to stand. Visit it in the game first.');
+    const op = this.newOp('players', '');
+    let moved = 0;
+    for (const hex of keyHexes) {
+      const key = fromHex(hex);
+      const value = this.get(key);
+      if (!value) continue;
+      const { roots, rest } = parseAll(value);
+      const root = roots[0];
+      if (!root || root.t !== T.Compound) continue;
+      // A player's position is at eye height, 1.62 above their feet.
+      setChild(root, 'Pos', T.List, [spot.x, spot.y + 1.62, spot.z].map((v) => ({ t: T.Float, v })));
+      child(root, 'Pos').et = T.Float;
+      setChild(root, 'DimensionId', T.Int, 0);
+      const motion = child(root, 'Motion');
+      if (motion?.t === T.List) motion.v.forEach((m) => { m.v = 0; });
+      setChild(root, 'FallDistance', T.Float, 0);
+      if (forgetSpawnPoint) {
+        for (const c of root.v) if (/^Spawn(BlockPosition)?[XYZ]$/.test(c.n) && c.t === T.Int) c.v = -2147483648;
+      }
+      if (emptyInventory) {
+        for (const list of ['Inventory', 'EnderChestInventory', 'PlayerUIItems']) { const l = child(root, list); if (l?.t === T.List) l.v = []; }
+        for (const list of ['Armor', 'Offhand', 'Mainhand']) { const l = child(root, list); if (l?.t === T.List) l.v = l.v.map(() => emptyItem(null)); }
+      }
+      this.setEdit(op, key, serializeAll(roots, rest), 'sent to spawn');
+      moved++;
+    }
+    if (!moved) { this.ops.delete(op.id); return { id: null, moved: 0, spot }; }
+    op.label = `Send ${moved} player${moved === 1 ? '' : 's'} to the world spawn (${Math.floor(spot.x)}, ${spot.y}, ${Math.floor(spot.z)})${emptyInventory ? ', inventories emptied' : ''}`;
+    return { id: op.id, moved, spot };
   }
 
   // -------------------------------------------------------------------------
@@ -954,7 +1068,7 @@ export class World {
       } else if (op.type === 'paste') {
         pasted[op.dim] += op.count;
         operations.push({ id: op.id, type: op.type, dim: op.dim, count: op.count, at: op.at, label: `Paste ${op.count} chunk${op.count === 1 ? '' : 's'} at chunk ${op.at[0]}, ${op.at[1]} in the ${DIMENSIONS[op.dim]}${op.from && op.from !== this.levelName ? ` (from ${op.from})` : ''}` });
-      } else if (op.type === 'leveldat' || op.type === 'pets' || op.type === 'blocks') {
+      } else if (op.type === 'leveldat' || op.type === 'pets' || op.type === 'blocks' || op.type === 'items' || op.type === 'players') {
         operations.push({ id: op.id, type: op.type, label: op.label });
       } else if (op.current.size) {
         const e = [...op.current.values()][0];

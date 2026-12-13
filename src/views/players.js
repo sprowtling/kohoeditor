@@ -1,6 +1,6 @@
 // Players: everyone who has joined the world, with their inventories.
 
-import { h, clear, toast, coords, fmt, DIM_NAMES, names, nickname, parseCsv } from '../ui.js';
+import { h, clear, toast, confirmBox, coords, fmt, DIM_NAMES, names, nickname, parseCsv } from '../ui.js';
 import { itemForm, slotGrid, COMMON_ITEMS } from './itemform.js';
 import { petTitle, petWhere } from './pets.js';
 
@@ -42,6 +42,7 @@ export class PlayersView {
         h('div', { class: 'sidebar-head' }, filter, itemSearch,
           h('div', { class: 'row' },
             h('button', { class: 'small', onclick: () => this.namesDialog() }, 'Names list…'),
+          h('button', { class: 'small', title: 'Put every player at the world spawn', onclick: () => this.sendToSpawn(this.app.players.filter((p) => p.summary)) }, 'Everyone to spawn…'),
             h('span', { class: 'muted small-text', style: { flex: 1 } }, 'Bedrock doesn\'t save gamertags, so give players nicknames, or import your spreadsheet.'))),
         this.sidebarList),
       this.content, this.itemIds);
@@ -208,6 +209,7 @@ export class PlayersView {
             h('div', { class: 'muted small-text mono' }, p.text)),
           h('div', { class: 'row' },
             h('button', { onclick: () => this.app.showChunk(s.dim, Math.floor(s.pos[0] / 16), Math.floor(s.pos[2] / 16)) }, 'Show on map'),
+            h('button', { onclick: () => this.sendToSpawn([p]) }, 'Send to spawn…'),
             h('button', { onclick: () => this.app.showRecord(p.key) }, 'Raw NBT'))),
         noteBox,
         h('div', { class: 'facts' },
@@ -297,6 +299,32 @@ export class PlayersView {
         } catch (e) { toast(e.message, true); }
       },
     });
+  }
+
+  // Puts players at the world spawn, keeping who they are (so their pets are
+  // still theirs), with their things or without.
+  async sendToSpawn(players) {
+    if (!players.length) { toast('No players to move.'); return; }
+    const spot = await this.app.call('spawnStandingSpot');
+    if (!spot) { toast('The world spawn hasn\'t been generated yet. Visit it in the game first.', true); return; }
+    const empty = h('input', { type: 'checkbox' });
+    const beds = h('input', { type: 'checkbox', checked: true });
+    const who = players.length === 1 ? nickname(players[0]) : `all ${fmt(players.length)} players`;
+    const ok = await confirmBox({
+      title: `Send ${who} to the world spawn?`,
+      body: [
+        `${players.length === 1 ? 'They\'ll' : 'Everyone will'} be standing at ${Math.floor(spot.x)}, ${spot.y}, ${Math.floor(spot.z)} in the Overworld the next time they join.`,
+        h('label', { class: 'check' }, beds, ' Forget their beds and respawn points too (so dying doesn\'t send them back to the old ones)'),
+        h('label', { class: 'check' }, empty, ' Also empty their inventories, armor and ender chests (a fresh start)'),
+        'They stay the same players, so pets stay theirs. Nothing changes until you save the world, and you can undo this before then.',
+      ],
+      ok: 'Send to spawn',
+    });
+    if (!ok) return;
+    try {
+      const r = await this.app.call('sendPlayersToSpawn', { keys: players.map((p) => p.key), opts: { emptyInventory: empty.checked, forgetSpawnPoint: beds.checked } });
+      await this.afterEdit(`${fmt(r.moved)} player${r.moved === 1 ? '' : 's'} will be at the world spawn when you save.`);
+    } catch (e) { toast(e.message, true); }
   }
 
   async afterEdit(message) {
