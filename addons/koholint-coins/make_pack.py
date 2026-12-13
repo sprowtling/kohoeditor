@@ -11,8 +11,8 @@ import json, os, uuid
 # The pack ids must never change once the add-on is on a world.
 BP_UUID, BP_MODULE = 'dcbf27ca-8a3a-4b3b-81cf-ec40f8c5feec', '7b92b4b7-7e06-41a7-a20b-c021e9c03687'
 RP_UUID, RP_MODULE = '7ff6f7e3-d43a-4027-be05-f4dfdd03346d', '6c42d5ec-189a-4b33-8ca7-c17879558316'
-VERSION = [1, 0, 0]
-MIN_ENGINE = [1, 21, 40]
+VERSION = [1, 0, 1]
+MIN_ENGINE = [1, 21, 120]
 
 # Each coin: its permanent id (never change it once players own coins) and the
 # name players see (change it whenever you like).
@@ -38,7 +38,10 @@ def write(path, data):
 
 
 def manifest(name, description, header_uuid, module_uuid, module_type, depends_on):
-    return {
+    # "pbr" says the pack is fine with Vibrant Visuals; without it, one pack
+    # switches Vibrant Visuals off for the whole world.
+    extra = {'capabilities': ['pbr']} if module_type == 'resources' else {}
+    return {**extra,
         'format_version': 2,
         'header': {'name': name, 'description': description, 'uuid': header_uuid, 'version': VERSION, 'min_engine_version': MIN_ENGINE},
         'modules': [{'type': module_type, 'uuid': module_uuid, 'version': VERSION}],
