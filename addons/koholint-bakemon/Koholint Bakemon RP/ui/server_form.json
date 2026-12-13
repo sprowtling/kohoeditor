@@ -86,8 +86,8 @@
       10
     ],
     "size": [
-      400,
-      240
+      380,
+      232
     ],
     "$text_name": "#title_text",
     "$title_text_binding_type": "none",
@@ -145,7 +145,7 @@
         "art_panel": {
           "type": "panel",
           "size": [
-            146,
+            124,
             "100%"
           ],
           "controls": [
@@ -198,8 +198,8 @@
   "card_art_item": {
     "type": "panel",
     "size": [
-      146,
-      204
+      124,
+      174
     ],
     "bindings": [
       {
@@ -216,8 +216,8 @@
           "type": "image",
           "layer": 2,
           "size": [
-            146,
-            204
+            124,
+            174
           ],
           "bilinear": true,
           "bindings": [

@@ -16,7 +16,7 @@ BP, RP = 'Koholint Bakemon BP', 'Koholint Bakemon RP'
 # The pack ids must never change once the add-on is on a world.
 BP_UUID, BP_DATA, BP_SCRIPT = '7f4a8b80-a3ce-471a-914f-95366602c083', '80cf7a30-7762-458f-8da8-7d12e005ad55', '163dc3fb-01b4-4401-a379-152b05d9d7fd'
 RP_UUID, RP_MODULE = 'bd9d39cd-6168-4369-8f3c-5e2cd127655d', 'aeeb0322-057d-44b2-abc4-d5f7d40c8b80'
-VERSION = [1, 0, 2]
+VERSION = [1, 0, 3]
 MIN_ENGINE = [1, 26, 0]
 
 RARITY_NAMES = {1: 'common', 2: 'uncommon', 3: 'rare', 4: 'double rare', 5: 'ultra rare', 6: 'legendary'}
@@ -33,7 +33,7 @@ ELEMENT_COLOURS = {
     'ice': (143, 214, 230), 'light': (245, 234, 160), 'normal': (184, 178, 160), 'steel': (154, 166, 178),
 }
 ITEM_CARD_COLOUR = (217, 201, 163)
-ART_SIZE = (250, 350)  # card pictures in the pack: half size, plenty for the viewer
+ART_SIZE = (350, 490)  # card pictures in the pack: big enough to stay sharp in the viewer
 
 
 def write(path, data):
