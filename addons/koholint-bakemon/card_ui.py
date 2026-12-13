@@ -16,8 +16,8 @@ import json, re
 CARD_MARK = '§1§2§3§4'
 BINDER_MARK = '§1§2§3§5'
 
-ART = [124, 174]          # the big card picture, in screen units (cards are 5:7)
-CARD_DIALOG = [380, 232]
+ART = [146, 204]          # the big card picture, in screen units (cards are 5:7)
+CARD_DIALOG = [400, 240]
 BINDER_DIALOG = [260, 230]
 THUMB = [36, 50]
 
