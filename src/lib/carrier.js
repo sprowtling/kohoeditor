@@ -21,6 +21,13 @@ export function worldToken(world) {
   return `${world.info().seed}:${world.levelName ?? ''}`;
 }
 
+// Which opening of a world file this is. Two copies of one world (a full
+// backup and a trimmed copy, say) share a token, so only pets picked up in
+// this very session are moved; pets from a file are always set down as new.
+function sessionOf(world) {
+  return (world.carrierSession ??= `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
+}
+
 // The players in a world as owners: { key, msaId, selfSignedId, uid, dim, pos }.
 export function ownersOf(world) {
   return world.players().filter((p) => p.summary).map((p) => {
@@ -49,7 +56,7 @@ export function pickUp(world, picks) {
       identifier,
       kind: prettyName(identifier),
       owner: owner ? { msaId: owner.msaId, selfSignedId: owner.selfSignedId, playerId: owner.id } : null,
-      from: { world: token, recordKey, index, dim: c ? c.dim : world.actorDimension(recordKey), pos: (child(root, 'Pos')?.v ?? []).map((x) => Math.floor(x.v)) },
+      from: { world: token, session: sessionOf(world), recordKey, index, dim: c ? c.dim : world.actorDimension(recordKey), pos: (child(root, 'Pos')?.v ?? []).map((x) => Math.floor(x.v)) },
       nbt: serialize(root),
     });
   }
@@ -89,17 +96,27 @@ function setLong(root, name, value) {
 // Sets carried pets down in this world.
 // where: { mode: 'owner' | 'coords', dim, pos: [x, y, z] }   (pos/dim for 'coords')
 // owners: per pet, the player key to belong to, or null for no owner.
-// Pets that came from this world are moved (the original is taken away).
-// Returns { op, placed: [{ name, at, dim }], problems: [text] }.
+// Pets picked up in this same session are moved (the original is taken away).
+// Unless where.skipExisting is false, pets brought from a file that are
+// already in this world (the same mob, by its id) are left out, so a copy of
+// a world doesn't end up with two of a pet: they're returned in skipped.
+// Returns { op, placed: [{ name, at, dim }], skipped: [{ name, index }], problems: [text] }.
 export function setDown(world, pets, where, owners) {
   const ownerList = ownersOf(world);
-  const token = worldToken(world);
   const ids = new EntityIds(world);
+  const session = sessionOf(world);
+  const here = where.skipExisting === false ? new Set() : new Set(world.mobs().map((m) => m.uid).filter(Boolean));
   const op = world.newOp('pets', '');
-  const placed = [], problems = [];
+  const placed = [], problems = [], skipped = [];
   const removals = new Map(); // record key -> root indexes to take out (older in-chunk entities)
   pets.forEach((pet, i) => {
     const title = pet.name || `Unnamed ${pet.kind.toLowerCase()}`;
+    const moving = pet.from?.session === session;
+    if (!moving) {
+      let uid;
+      try { uid = val(parse(pet.nbt), 'UniqueID'); } catch { /* unreadable: treat as new */ }
+      if (uid !== undefined && here.has(String(uid))) { skipped.push({ name: title, index: i }); return; }
+    }
     const ownerKey = owners[i] ?? null;
     const owner = ownerList.find((o) => o.key === ownerKey) ?? null;
     let dim, at;
@@ -140,8 +157,8 @@ export function setDown(world, pets, where, owners) {
     chunk.hasDigpKey = true;
     chunk.digp = true;
 
-    // Coming from this very world: it moves, rather than being copied.
-    if (pet.from?.world === token) {
+    // Picked up in this very world, this session: it moves, rather than being copied.
+    if (moving) {
       const rk = pet.from.recordKey;
       const orig = fromHex(rk);
       if (isActorKey(orig) && world.get(orig)) {
@@ -169,9 +186,9 @@ export function setDown(world, pets, where, owners) {
     const keep = roots.filter((_, j) => !indexes.includes(j));
     world.setEdit(op, fromHex(rk), serializeAll(keep, rest), 'pets moved');
   }
-  if (!placed.length) { world.undoOperation(op.id); return { op: null, placed, problems }; }
+  if (!placed.length) { world.undoOperation(op.id); return { op: null, placed, skipped, problems }; }
   op.label = placed.length === 1 ? `Set down ${placed[0].name} at ${placed[0].at.join(', ')}` : `Set down ${placed.length} pets`;
-  return { op: op.id, placed, problems };
+  return { op: op.id, placed, skipped, problems };
 }
 
 export { toPlain };

@@ -186,6 +186,7 @@ export function collectMobs(world) {
         leashed: val(root, 'LeasherID') !== undefined && val(root, 'LeasherID') !== -1n,
         recordKey: hex,
         index,
+        uid: val(root, 'UniqueID') !== undefined ? String(val(root, 'UniqueID')) : null,
       });
     });
   }

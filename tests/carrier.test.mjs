@@ -61,7 +61,8 @@ test('pets travel to another world in a carrier file and find their owners there
   const target = open();
   const owner = findOwner(target, pets[0]);
   assert.equal(owner, P2, 'matched by Microsoft account id');
-  const r = setDown(target, pets, { mode: 'owner' }, [owner]);
+  // The same test world stands in for another world here, so don't skip the pet for being "already here".
+  const r = setDown(target, pets, { mode: 'owner', skipExisting: false }, [owner]);
   assert.deepEqual(r.problems, []);
   // Set down next to its owner, who is in the Nether; the original stays put (it's a copy now).
   const neds = target.mobs().filter((m) => m.name === 'Ned');
@@ -79,4 +80,34 @@ test('a pet can\'t be set down where the world hasn\'t been generated', () => {
   assert.equal(r.op, null);
   assert.match(r.problems[0], /hasn't been generated/);
   assert.equal(w.edits.size, 0, 'nothing changed');
+});
+
+test('carrying every pet from a full copy into a trimmed one sets down only the missing ones', () => {
+  // The trimmed copy: Biscuit's chunk was regenerated, so Biscuit is gone,
+  // and so are the cat and Ned, who live in the same chunk. Bob stays.
+  const dir = copyFixture();
+  let trimmed = open(dir);
+  const biscuit = trimmed.mobs().find((m) => m.name === 'Biscuit');
+  const home = trimmed.actorHome(biscuit.recordKey) ?? { x: 5, z: 5, dim: 0 };
+  trimmed.deleteChunks(home.dim, [[home.x, home.z]]);
+  saveInPlace(trimmed, dir);
+  trimmed = open(dir);
+  const before = trimmed.mobs();
+  assert.equal(before.some((m) => m.name === 'Biscuit'), false);
+  assert.deepEqual(before.map((m) => m.name), ['Bob']);
+
+  // Every pet from the full copy, through a carrier file.
+  const full = open();
+  const file = encodeCarrier(pickUp(full, full.mobs()), full.levelName);
+  const pets = decodeCarrier(file);
+  const r = setDown(trimmed, pets, { mode: 'coords', dim: 0, pos: [10, 70, 20] }, pets.map((p) => findOwner(trimmed, p)));
+  assert.deepEqual(r.placed.map((p) => p.name).sort(), ['Biscuit', 'Ned', 'Unnamed cat'], 'only the missing pets are set down');
+  assert.deepEqual(r.skipped.map((p) => p.name), ['Bob'], 'Bob is already here');
+  const after = trimmed.mobs();
+  assert.equal(after.length, before.length + 3);
+  for (const m of before) {
+    const still = after.find((x) => x.uid === m.uid);
+    assert.deepEqual(still.pos, m.pos, `${m.name ?? m.kind} stays where it was`);
+  }
+  fs.rmSync(dir, { recursive: true });
 });

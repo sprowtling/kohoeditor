@@ -115,6 +115,7 @@ export class PetsView {
       try { this.carrier = await this.app.call('carrierLoad', { file: f }); toast('Pets unpacked into the carrier.'); this.renderCarrier(); } catch (err) { toast(err.message, true); }
     } });
     const mode = h('select', {}, h('option', { value: 'owner' }, 'Next to each pet\'s owner'), h('option', { value: 'coords' }, 'At these coordinates'));
+    const skipBox = h('input', { type: 'checkbox', checked: true });
     const xyz = ['x', 'y', 'z'].map((a) => h('input', { type: 'number', placeholder: a, style: { width: '90px' } }));
     const dim = h('select', {}, DIM_NAMES.map((n, i) => h('option', { value: i }, n)));
     const coordsRow = h('div', { class: 'row', hidden: true }, xyz, dim);
@@ -151,9 +152,10 @@ export class PetsView {
         h('h3', { style: { marginTop: '14px' } }, 'Set them down'),
         h('div', { class: 'row' }, mode),
         coordsRow,
+        h('label', { class: 'check small-text', title: 'For pets brought from another copy of this world: the ones still living here are left where they are, so none end up twice' }, skipBox, ' Skip pets that are already in this world'),
         h('div', { class: 'row', style: { marginTop: '10px' } },
           h('button', { class: 'primary', onclick: async () => {
-            const where = { mode: mode.value };
+            const where = { mode: mode.value, skipExisting: skipBox.checked };
             if (mode.value === 'coords') {
               const nums = xyz.map((i) => i.value.trim());
               if (nums.some((v) => v === '' || Number.isNaN(Number(v)))) { toast('Type the x, y and z to set them down at.', true); return; }
@@ -168,7 +170,9 @@ export class PetsView {
               const r = await this.app.call('carrierSetDown', { where, owners });
               this.carrier = r.carrier;
               await this.app.refreshPending();
-              if (r.placed.length) toast(`Set down ${r.placed.length === 1 ? r.placed[0].name : fmt(r.placed.length) + ' pets'}. Save the world to keep this.`);
+              const skippedText = r.skipped.length ? ` ${fmt(r.skipped.length)} already here ${r.skipped.length === 1 ? 'was' : 'were'} left where ${r.skipped.length === 1 ? 'it is' : 'they are'}.` : '';
+              if (r.placed.length) toast(`Set down ${r.placed.length === 1 ? r.placed[0].name : fmt(r.placed.length) + ' pets'}.${skippedText} Save the world to keep this.`);
+              else if (r.skipped.length) toast(`All ${fmt(r.skipped.length)} pets are already in this world, so nothing needed setting down.`);
               if (r.problems.length) await confirmBox({ title: 'Some pets stayed in the carrier', body: r.problems, ok: 'OK', cancel: null });
               this.renderCarrier();
             } catch (e) { toast(e.message, true); }
