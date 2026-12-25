@@ -111,3 +111,25 @@ test('carrying every pet from a full copy into a trimmed one sets down only the 
   }
   fs.rmSync(dir, { recursive: true });
 });
+
+test('pets in a build that was moved are recognised, though pasting gave them new ids', () => {
+  const dir = copyFixture();
+  let trimmed = open(dir);
+  trimmed.copyChunks(0, [[5, 5]]);
+  trimmed.pasteChunks(0, 60, 60, { entities: true });
+  trimmed.deleteChunks(0, [[5, 5]]);
+  saveInPlace(trimmed, dir);
+  trimmed = open(dir);
+  const full = open();
+  const pets = decodeCarrier(encodeCarrier(pickUp(full, full.mobs()), full.levelName));
+  const where = { mode: 'coords', dim: 0, pos: [10, 70, 20] };
+  const r = setDown(trimmed, pets, where, pets.map((p) => findOwner(trimmed, p)));
+  assert.deepEqual(r.placed, [], 'nobody is doubled');
+  assert.deepEqual(Object.fromEntries(r.skipped.map((p) => [p.name, p.how])), { Bob: 'id', Biscuit: 'likeness', Ned: 'likeness', 'Unnamed cat': 'likeness' });
+
+  // Two alike in the old world with one left here: the other one still comes home.
+  const two = [...pets, { ...pets.find((p) => p.name === 'Biscuit') }];
+  const r2 = setDown(trimmed, two, where, two.map((p) => findOwner(trimmed, p)));
+  assert.deepEqual(r2.placed.map((p) => p.name), ['Biscuit']);
+  fs.rmSync(dir, { recursive: true });
+});

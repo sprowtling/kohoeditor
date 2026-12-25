@@ -93,30 +93,71 @@ function setLong(root, name, value) {
   if (c) { c.t = T.Long; c.v = value; } else root.v.push({ n: name, t: T.Long, v: value });
 }
 
+// Who a pet is, apart from its id: pasting chunks gives the mobs in them new
+// ids, so a pet in a moved build can only be recognised this way. looks is its
+// kind, name, owner and markings; exact adds its health, speed and jump, which
+// tell one horse from another.
+function likeness(root, ownerUid) {
+  const looks = [val(root, 'identifier'), stripFormatting(val(root, 'CustomName') ?? '').trim().toLowerCase(), ownerUid ?? '',
+    ...['Variant', 'MarkVariant', 'Color', 'Color2', 'SkinID'].map((n) => val(root, n) ?? '')].join('|');
+  const attrs = (child(root, 'Attributes')?.v ?? []).filter((a) => /health|movement|jump_strength/.test(val(a, 'Name') ?? ''))
+    .map((a) => `${val(a, 'Name')}=${Number(val(a, 'Max') ?? 0).toFixed(3)},${Number(val(a, 'Base') ?? 0).toFixed(3)}`).sort().join('|');
+  return { looks, exact: `${looks}#${attrs}` };
+}
+
+// Which carried pets already live in this world: Map(index -> 'id' | 'likeness').
+// Each mob here answers for one carried pet at most, so of two matching cats
+// with only one still here, the other is still set down.
+function alreadyHere(world, pets, ownerList) {
+  const out = new Map();
+  const mobs = [];
+  for (const m of world.mobs()) {
+    try {
+      const root = parseAll(world.get(fromHex(m.recordKey))).roots[m.index];
+      mobs.push({ uid: m.uid, ...likeness(root, m.ownerId) });
+    } catch { /* unreadable: can't be compared */ }
+  }
+  const carried = pets.map((pet, index) => {
+    try {
+      const root = parse(pet.nbt);
+      const uid = val(root, 'UniqueID'), was = val(root, 'OwnerNew');
+      const key = findOwner(world, pet, ownerList);
+      const owner = ownerList.find((o) => o.key === key)?.uid ?? (was !== undefined && was !== -1n ? String(was) : null);
+      return { index, uid: uid !== undefined ? String(uid) : null, ...likeness(root, owner) };
+    } catch { return null; }
+  }).filter(Boolean);
+  // Surest first: the same id, then alike in every way, then alike in looks.
+  for (const [by, how] of [['uid', 'id'], ['exact', 'likeness'], ['looks', 'likeness']]) {
+    for (const c of carried) {
+      if (out.has(c.index) || c[by] == null) continue;
+      const at = mobs.findIndex((m) => m[by] === c[by]);
+      if (at >= 0) { mobs.splice(at, 1); out.set(c.index, how); }
+    }
+  }
+  return out;
+}
+
 // Sets carried pets down in this world.
 // where: { mode: 'owner' | 'coords', dim, pos: [x, y, z] }   (pos/dim for 'coords')
 // owners: per pet, the player key to belong to, or null for no owner.
 // Pets picked up in this same session are moved (the original is taken away).
 // Unless where.skipExisting is false, pets brought from a file that are
-// already in this world (the same mob, by its id) are left out, so a copy of
-// a world doesn't end up with two of a pet: they're returned in skipped.
-// Returns { op, placed: [{ name, at, dim }], skipped: [{ name, index }], problems: [text] }.
+// already in this world (see alreadyHere) are left out, so a copy of a world
+// doesn't end up with two of a pet: they're returned in skipped, with how
+// they were recognised ('id' is certain, 'likeness' is worth a look).
+// Returns { op, placed: [{ name, at, dim }], skipped: [{ name, index, how }], problems: [text] }.
 export function setDown(world, pets, where, owners) {
   const ownerList = ownersOf(world);
   const ids = new EntityIds(world);
   const session = sessionOf(world);
-  const here = where.skipExisting === false ? new Set() : new Set(world.mobs().map((m) => m.uid).filter(Boolean));
+  const here = where.skipExisting === false ? new Map() : alreadyHere(world, pets.map((p) => (p.from?.session === session ? { nbt: new Uint8Array(0) } : p)), ownerList);
   const op = world.newOp('pets', '');
   const placed = [], problems = [], skipped = [];
   const removals = new Map(); // record key -> root indexes to take out (older in-chunk entities)
   pets.forEach((pet, i) => {
     const title = pet.name || `Unnamed ${pet.kind.toLowerCase()}`;
     const moving = pet.from?.session === session;
-    if (!moving) {
-      let uid;
-      try { uid = val(parse(pet.nbt), 'UniqueID'); } catch { /* unreadable: treat as new */ }
-      if (uid !== undefined && here.has(String(uid))) { skipped.push({ name: title, index: i }); return; }
-    }
+    if (!moving && here.has(i)) { skipped.push({ name: title, index: i, how: here.get(i) }); return; }
     const ownerKey = owners[i] ?? null;
     const owner = ownerList.find((o) => o.key === ownerKey) ?? null;
     let dim, at;

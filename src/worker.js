@@ -261,9 +261,9 @@ const methods = {
   },
   carrierSetDown: ({ where, owners }) => {
     const r = setDown(world, carrier, where, owners);
-    // Pets now set down leave the carrier, and so do ones already in this world;
-    // any that couldn't be placed stay in it.
-    const placed = new Set([...r.placed.map((p) => p.index), ...r.skipped.map((p) => p.index)]);
+    // Pets now set down leave the carrier, and so do ones certainly in this world
+    // already; any that couldn't be placed, or only look like one here, stay in it.
+    const placed = new Set([...r.placed.map((p) => p.index), ...r.skipped.filter((p) => p.how === 'id').map((p) => p.index)]);
     carrier = carrier.filter((_, i) => !placed.has(i));
     return { ...r, carrier: carrierInfo() };
   },

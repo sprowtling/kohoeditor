@@ -173,6 +173,18 @@ export class PetsView {
               const skippedText = r.skipped.length ? ` ${fmt(r.skipped.length)} already here ${r.skipped.length === 1 ? 'was' : 'were'} left where ${r.skipped.length === 1 ? 'it is' : 'they are'}.` : '';
               if (r.placed.length) toast(`Set down ${r.placed.length === 1 ? r.placed[0].name : fmt(r.placed.length) + ' pets'}.${skippedText} Save the world to keep this.`);
               else if (r.skipped.length) toast(`All ${fmt(r.skipped.length)} pets are already in this world, so nothing needed setting down.`);
+              const alike = r.skipped.filter((p) => p.how === 'likeness');
+              if (alike.length) {
+                await confirmBox({
+                  title: `${fmt(alike.length)} ${alike.length === 1 ? 'pet looks' : 'pets look'} like ${alike.length === 1 ? 'one' : 'ones'} already here`,
+                  body: [
+                    'The same kind, name, owner and looks already live in this world (animals in a moved build get new ids, so this is how they\'re recognised). They were left in the carrier rather than set down twice:',
+                    h('div', { style: { maxHeight: '240px', overflowY: 'auto' } }, alike.map((p) => h('div', { class: 'small-text' }, p.name))),
+                    'If one of them really is missing, take the others out of the carrier, untick "Skip pets that are already in this world", and set it down.',
+                  ],
+                  ok: 'OK', cancel: null,
+                });
+              }
               if (r.problems.length) await confirmBox({ title: 'Some pets stayed in the carrier', body: r.problems, ok: 'OK', cancel: null });
               this.renderCarrier();
             } catch (e) { toast(e.message, true); }
