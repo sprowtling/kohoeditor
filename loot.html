@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Koholint Loot</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <style>
+    html, body { height: auto; }
+    main { width: 100%; max-width: 1000px; margin: 0 auto; padding: 24px 16px 100px; }
+    h1 { font-size: 26px; }
+    .lede { color: var(--muted); max-width: 65ch; margin: 0 0 20px; }
+    .tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 14px; }
+    .odds { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    .odds th { text-align: left; font-weight: 500; color: var(--muted); font-size: 12px; padding: 10px 0 4px; }
+    .odds td { padding: 4px 0; white-space: nowrap; }
+    .odds td:first-child { width: 40%; }
+    .odds input { width: 62px; text-align: right; }
+    .odds .left td { color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    .over td { color: var(--danger) !important; font-weight: 600; }
+    .worth { margin: 12px 0 0; }
+    .chests { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 6px 24px; }
+    .chests label { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .foot { position: fixed; inset: auto 0 0 0; background: var(--panel); border-top: 1px solid var(--line); padding: 12px 16px; }
+    .foot div { max-width: 968px; margin: 0 auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    #say { flex: 1 1 260px; }
+    #say.bad { color: var(--danger); }
+    ol { padding-left: 20px; margin: 0; }
+    ol li { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Koholint Loot</h1>
+    <p class="lede">How often coins and Bakemon cards turn up in chests nobody has opened yet. Each chest gets one draw for coins and one for cards, on top of its normal loot.</p>
+    <div class="tiers" id="tiers"></div>
+    <div class="card"><h2>Which cards turn up</h2><p class="muted" style="margin:0">When a chest holds a single card, this decides its rarity. Booster packs have their own odds and aren't changed here.</p><table class="odds" id="rarity" style="max-width:360px"></table></div>
+    <div class="card"><h2>Which chests</h2><div class="chests" id="chests"></div></div>
+    <div class="card"><h2>Putting it on the server</h2>
+      <ol>
+        <li>Download the pack below and unzip it.</li>
+        <li>Stop the server.</li>
+        <li>In the server's <code>behavior_packs</code> folder, delete <code>KoholintLoot_BP</code> and upload the new one.</li>
+        <li>Start the server. Nothing else needs changing, and players don't download anything.</li>
+      </ol>
+      <p style="margin-bottom:0">To try it as an operator: <code>/loot give @s loot "chests/simple_dungeon"</code></p>
+    </div>
+  </main>
+  <div class="foot"><div><span id="say" role="status"></span><button id="reset">Back to standard odds</button><button class="primary" id="download">Download pack</button></div></div>
+  <script type="module">
+    import { packFiles, defaults, problems, leftOver, averageWorth, COINS, RARITIES, TIERS, CHESTS, FOLDER } from './addons/koholint-loot/pack.js';
+    import { buildZip } from './src/lib/zip.js';
+    import { crc32 } from './src/lib/crc.js';
+    import { h, clear } from './src/ui.js';
+
+    const KEEP = 'koholint-loot:odds';
+    const $ = (id) => document.getElementById(id);
+    let s = defaults();
+    try {
+      const kept = JSON.parse(localStorage.getItem(KEEP));
+      if (kept) s = { ...s, ...kept, chests: { ...s.chests, ...kept.chests } };
+    } catch { /* start from the standard odds */ }
+    const updates = [];
+
+    function number(obj, key, label, attrs = {}) {
+      const el = h('input', { type: 'number', min: 0, max: 100, step: 'any', value: obj[key], 'aria-label': label, ...attrs, oninput: () => { obj[key] = el.value === '' ? NaN : Number(el.value); changed(); } });
+      return el;
+    }
+    function row(label, o, amounts) {
+      return h('tr', {}, h('td', {}, label), h('td', {}, number(o, 'chance', `${label}: chance in percent`), ' %'),
+        h('td', {}, amounts ? [number(o, 'min', `${label}: fewest`, { min: 1, step: 1 }), ' to ', number(o, 'max', `${label}: most`, { min: 1, step: 1 })] : '1'));
+    }
+    function rest(label, value) {
+      const cell = h('td', {});
+      const tr = h('tr', { class: 'left' }, h('td', {}, label), cell, h('td', {}));
+      updates.push(() => { const v = value(); cell.textContent = Number.isFinite(v) ? `${v} %` : ''; tr.classList.toggle('over', v < 0); });
+      return tr;
+    }
+
+    function render() {
+      updates.length = 0;
+      clear($('tiers'), Object.entries(TIERS).map(([tier, title]) => {
+        const t = s[tier];
+        const worth = h('p', { class: 'worth muted' });
+        updates.push(() => { const v = averageWorth(t); worth.textContent = Number.isFinite(v) ? `On average, ${v.toFixed(1)} green coins' worth in each chest.` : ''; });
+        return h('div', { class: 'card' }, h('h2', {}, title), h('table', { class: 'odds' },
+          h('tr', {}, h('th', {}, 'Coins'), h('th', {}, 'Chance'), h('th', {}, 'How many')),
+          COINS.map(([id, name]) => row(name, t[id], true)), rest('No coins', () => leftOver.coins(t)),
+          h('tr', {}, h('th', {}, 'Cards'), h('th', {}, 'Chance'), h('th', {}, 'How many')),
+          row('Booster pack', t.booster, true), row('A single card', t.card, false), rest('No cards', () => leftOver.cards(t))), worth);
+      }));
+      clear($('rarity'), h('tr', {}, h('th', {}, 'Rarity'), h('th', {}, 'Chance')),
+        rest('Common (the rest)', () => leftOver.rarity(s.rarity)),
+        Object.keys(s.rarity).map((r) => h('tr', {}, h('td', {}, RARITIES[r]), h('td', {}, number(s.rarity, r, `${RARITIES[r]}: chance in percent`), ' %'))));
+      clear($('chests'), Object.entries(CHESTS).map(([id, name]) => h('label', {}, name,
+        h('select', { onchange: (e) => { s.chests[id] = e.target.value; changed(); } },
+          [['everyday', 'Everyday'], ['treasure', 'Treasure'], ['none', 'No extras']].map(([v, t]) => h('option', { value: v, selected: s.chests[id] === v }, t))))));
+      changed(false);
+    }
+
+    function changed(save = true) {
+      updates.forEach((f) => f());
+      const wrong = problems(s);
+      $('say').textContent = wrong[0] ?? 'Your numbers are kept in this browser.';
+      $('say').classList.toggle('bad', !!wrong.length);
+      $('download').disabled = !!wrong.length;
+      if (save && !wrong.length) { try { localStorage.setItem(KEEP, JSON.stringify(s)); } catch { /* private window */ } }
+    }
+
+    $('reset').onclick = () => {
+      if (!confirm('Go back to the standard odds? Your own numbers will be lost.')) return;
+      try { localStorage.removeItem(KEEP); } catch { /* nothing kept */ }
+      s = defaults(); render();
+    };
+    $('download').onclick = async () => {
+      try {
+        const get = async (p) => { const r = await fetch(p); if (!r.ok) throw new Error('Couldn\'t load the loot files. Check your connection and try again.'); return r.json(); };
+        const [vanilla, cards] = await Promise.all([get('addons/koholint-loot/vanilla.json'), get('addons/koholint-bakemon/data/cards.json')]);
+        const entries = Object.entries(packFiles(s, vanilla, cards)).map(([name, data]) => {
+          const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n');
+          return { name: `${FOLDER}/${name}`, method: 0, crc: crc32(bytes), compSize: bytes.length, size: bytes.length, data: bytes };
+        });
+        const url = URL.createObjectURL(new Blob(buildZip(entries), { type: 'application/zip' }));
+        const a = h('a', { href: url, download: 'Koholint Loot.zip' });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        $('say').textContent = 'Downloaded. The steps are just above.';
+      } catch (e) { $('say').textContent = e.message; $('say').classList.add('bad'); }
+    };
+    render();
+  </script>
+</body>
+</html>
