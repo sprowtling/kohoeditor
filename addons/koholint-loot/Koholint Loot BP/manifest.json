@@ -1,0 +1,29 @@
+{
+  "format_version": 2,
+  "header": {
+    "name": "Koholint Loot",
+    "description": "Coins and Bakemon cards in the chests of old places.",
+    "uuid": "c5b8d0a4-6d0e-4f0b-9f0e-0f3b2a7c1e55",
+    "version": [
+      1,
+      0,
+      0
+    ],
+    "min_engine_version": [
+      1,
+      21,
+      120
+    ]
+  },
+  "modules": [
+    {
+      "type": "data",
+      "uuid": "2e7f4c19-93ab-4a55-8b1d-6a4a0c9d7b21",
+      "version": [
+        1,
+        0,
+        0
+      ]
+    }
+  ]
+}
