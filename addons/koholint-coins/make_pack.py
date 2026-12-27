@@ -11,14 +11,14 @@ import json, os, uuid
 # The pack ids must never change once the add-on is on a world.
 BP_UUID, BP_MODULE = 'dcbf27ca-8a3a-4b3b-81cf-ec40f8c5feec', '7b92b4b7-7e06-41a7-a20b-c021e9c03687'
 RP_UUID, RP_MODULE = '7ff6f7e3-d43a-4027-be05-f4dfdd03346d', '6c42d5ec-189a-4b33-8ca7-c17879558316'
-VERSION = [1, 0, 1]
+VERSION = [1, 0, 2]
 MIN_ENGINE = [1, 21, 120]
 
 # Each coin: its permanent id (never change it once players own coins) and the
 # name players see (change it whenever you like).
 COINS = [
-    ('coin_1', 'Green Coin'),
-    ('coin_2', 'Red Coin'),
+    ('coin_1', 'Blue Coin'),
+    ('coin_2', 'Green Coin'),
     ('coin_3', 'Purple Coin'),
 ]
 PER_STEP = 9  # how many of one coin make one of the next

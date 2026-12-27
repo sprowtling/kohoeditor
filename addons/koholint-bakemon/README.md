@@ -14,7 +14,7 @@ them for Koholint coins.
   file every card you're carrying, and lists its cards to view or take out.
   The recipe appears in the recipe book once a player has held a card.
 - **Booster packs:** five cards, the last one rare or better.
-- **Card dealers:** each sells booster packs (1 red coin) and a few single
+- **Card dealers:** each sells booster packs (1 green coin, worth 9) and a few single
   cards chosen when the dealer is first met, so every dealer is different.
   They settle in villages by themselves: when a player comes near a village
   bell, a dealer moves in beside it (once per bell). There's also a spawn

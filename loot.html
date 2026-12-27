@@ -82,7 +82,7 @@
       clear($('tiers'), Object.entries(TIERS).map(([tier, title]) => {
         const t = s[tier];
         const worth = h('p', { class: 'worth muted' });
-        updates.push(() => { const v = averageWorth(t); worth.textContent = Number.isFinite(v) ? `On average, ${v.toFixed(1)} green coins' worth in each chest.` : ''; });
+        updates.push(() => { const v = averageWorth(t); worth.textContent = Number.isFinite(v) ? `On average, ${v.toFixed(1)} ${COINS[0][1].toLowerCase()}s' worth in each chest.` : ''; });
         return h('div', { class: 'card' }, h('h2', {}, title), h('table', { class: 'odds' },
           h('tr', {}, h('th', {}, 'Coins'), h('th', {}, 'Chance'), h('th', {}, 'How many')),
           COINS.map(([id, name]) => row(name, t[id], true)), rest('No coins', () => leftOver.coins(t)),

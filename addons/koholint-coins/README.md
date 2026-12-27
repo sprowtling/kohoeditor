@@ -2,19 +2,19 @@
 
 An add-on with three coins for Koholint, worth 1, 9 and 81:
 
-- 9 Green Coins make 1 Red Coin, and 9 Red Coins make 1 Purple Coin (in a crafting table).
-- 1 Red Coin breaks back into 9 Green Coins, and 1 Purple Coin into 9 Red Coins.
+- 9 Blue Coins make 1 Green Coin, and 9 Green Coins make 1 Purple Coin (in a crafting table).
+- 1 Green Coin breaks back into 9 Blue Coins, and 1 Purple Coin into 9 Green Coins.
 - The recipes don't show in the recipe book, so players find them out for themselves.
 
 `dist/Koholint Coins.mcaddon` is the add-on, ready to open in Minecraft.
 
 ## Putting your own coin pictures in
 
-Replace the three placeholder pictures in
+Replace the three pictures in
 `Koholint Coins RP/textures/items/koholint/` (`coin_1.png`, `coin_2.png`,
 `coin_3.png`) with your own 16×16 PNGs, keeping the file names. Then run
 `python3 build.py` to make a new `.mcaddon`. The pack icons are made from the
-placeholders; replace `pack_icon.png` in both pack folders if you like.
+coins: delete `pack_icon.png` in both pack folders and run `python3 placeholder_art.py`.
 
 When you update the add-on on a world, raise `VERSION` in `make_pack.py`
 (1.0.0 to 1.0.1, say) and run it before `build.py`, so Minecraft knows it's a

@@ -12,7 +12,7 @@ const IDS = { pack: 'c5b8d0a4-6d0e-4f0b-9f0e-0f3b2a7c1e55', module: '2e7f4c19-93
 const VERSION = [1, 0, 0];
 export const FOLDER = 'KoholintLoot_BP';
 
-export const COINS = [['coin_1', 'Green coin', 1], ['coin_2', 'Red coin', 9], ['coin_3', 'Purple coin', 81]];
+export const COINS = [['coin_1', 'Blue coin', 1], ['coin_2', 'Green coin', 9], ['coin_3', 'Purple coin', 81]];
 export const RARITIES = { 1: 'Common', 2: 'Uncommon', 3: 'Rare', 4: 'Double rare', 5: 'Ultra rare', 6: 'Legendary' };
 export const TIERS = { everyday: 'Everyday chests', treasure: 'Treasure chests' };
 export const CHESTS = {
@@ -48,7 +48,7 @@ export const leftOver = {
   rarity: (r) => sum([100, ...Object.values(r).map((v) => -v)]),
 };
 
-// What a chest's coins come to on average, in green coins.
+// What a chest's coins come to on average, in coins worth 1.
 export const averageWorth = (t) => COINS.reduce((a, [id, , worth]) => a + (t[id].chance / 100) * ((t[id].min + t[id].max) / 2) * worth, 0);
 
 // Anything wrong with the settings, in plain words.
