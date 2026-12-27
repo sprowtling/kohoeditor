@@ -866,7 +866,7 @@ export class MapView {
     return h('div', { class: 'card clip-card' },
       h('h3', {}, 'Copied'),
       h('div', { class: 'small-text' }, `${fmt(c.count)} chunk${c.count === 1 ? '' : 's'} (${fmt(w)} × ${fmt(d)}) from the ${DIM_NAMES[c.dim]}${c.world ? ` of ${c.world}` : ''}`),
-      h('div', { class: 'muted small-text' }, `${fmt(c.entities)} entit${c.entities === 1 ? 'y' : 'ies'} · ${formatBytes(c.bytes)} of data`),
+      h('div', { class: 'muted small-text' }, `${fmt(c.entities)} entit${c.entities === 1 ? 'y' : 'ies'}${c.maps ? ` · ${fmt(c.maps)} map${c.maps === 1 ? '' : 's'}, pictures included` : ''} · ${formatBytes(c.bytes)} of data`),
       h('label', { class: 'check small-text' }, entities, ' Include mobs, armor stands and other entities'),
       h('div', { class: 'row', style: { marginTop: '8px' } },
         this.pasting

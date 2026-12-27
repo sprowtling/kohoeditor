@@ -21,6 +21,7 @@ import { encodeMcstructure, decodeMcstructure, decodeSubchunk, isAir } from './b
 import { Reader, Writer, toHex, fromHex, utf8, fromUtf8, printableKey } from './bytes.js';
 import { deflateSync, inflateSync } from '../../vendor/fflate.js';
 import { crc32 } from './crc.js';
+import { noteMaps, repointMaps, mapRecords, bringMaps } from './mapcarrier.js';
 
 // files: { paths: string[], open(path) -> { size, read(offset, length) } | null }
 // Paths use "/" and are relative to the archive or folder that was opened.
@@ -397,9 +398,11 @@ export class World {
   // The map records (map_<id>): details and a small thumbnail for each.
   mapList() {
     const out = [];
-    for (const o of this.otherKeys) {
-      if (o.kind !== 'text' || !/^map_-?\d+$/.test(o.label)) continue;
-      const m = this.readMap(o.label.slice(4));
+    const ids = new Set(this.otherKeys.filter((o) => o.kind === 'text' && /^map_-?\d+$/.test(o.label)).map((o) => o.label.slice(4)));
+    // Maps brought in since the scan.
+    for (const e of this.edits.values()) if (e.why === 'map picture') ids.add(fromUtf8(e.key).slice(4));
+    for (const id of ids) {
+      const m = this.readMap(id);
       if (m) { delete m.colors; out.push(m); }
     }
     return out;
@@ -804,6 +807,7 @@ export class World {
     const dict = this.metaDictionary();
     const chunks = [];
     const meta = new Map();
+    const mapIds = new Set();
     let bytes = 0;
     for (const [x, z] of coords) {
       tick();
@@ -817,6 +821,7 @@ export class World {
         if (!value) continue;
         records.push({ tag, sub, value });
         bytes += value.length;
+        if (tag === TAG_BLOCK_ENTITIES || tag === TAG_LEGACY_ENTITIES) noteMaps(value, mapIds);
         if (tag === TAG_META_HASH && value.length === 8) {
           const h = toHex(value);
           if (dict.has(h)) meta.set(h, dict.get(h));
@@ -825,12 +830,12 @@ export class World {
       const entities = [];
       for (const k of this.entityKeys(dim, x, z)) {
         const v = this.get(k);
-        if (v) { entities.push(v); bytes += v.length; }
+        if (v) { entities.push(v); bytes += v.length; noteMaps(v, mapIds); }
       }
       chunks.push({ x, z, records, entities });
     }
     if (!chunks.length) throw new Error('None of the selected chunks have anything in them to copy.');
-    this.clipboard = makeClipboard({ world: this.levelName, dim, chunks, meta, created: Date.now() });
+    this.clipboard = makeClipboard({ world: this.levelName, dim, chunks, meta, maps: mapRecords(this, mapIds), created: Date.now() });
     return clipboardInfo(this.clipboard, bytes);
   }
 
@@ -863,6 +868,8 @@ export class World {
       if (entities) for (const v of ch.entities) noteUid(v, uidMap, ids);
       for (const r of ch.records) if (r.tag === TAG_LEGACY_ENTITIES && entities) for (const root of safeRoots(r.value)) noteUidTag(root, uidMap, ids);
     }
+    // The pictures of any maps in the copy, and where this world keeps them.
+    const { renamed, added: mapsAdded } = bringMaps(this, op, clip.maps, ids);
     for (const ch of clip.chunks) {
       tick();
       const x = ch.x + dx, z = ch.z + dz, cid = x + ',' + z;
@@ -873,7 +880,8 @@ export class World {
       entry.pasted = true;
       for (const r of ch.records) {
         if (r.tag === TAG_LEGACY_ENTITIES && !entities) continue;
-        const value = transformRecord(r.tag, r.value, bx, bz, uidMap);
+        const holdsItems = r.tag === TAG_BLOCK_ENTITIES || r.tag === TAG_LEGACY_ENTITIES;
+        const value = transformRecord(r.tag, holdsItems ? repointMaps(r.value, renamed) : r.value, bx, bz, uidMap);
         this.setEdit(op, chunkKey(x, z, dim, r.tag, r.sub), value, `pasted chunk ${x}, ${z}`);
         entry.parts.push(packPart(r.tag, r.sub));
         entry.bytes += value.length;
@@ -884,7 +892,7 @@ export class World {
       if (entities && ch.entities.length) {
         const keys = [];
         for (const v of ch.entities) {
-          const moved = moveEntity(v, bx, bz, uidMap);
+          const moved = moveEntity(repointMaps(v, renamed), bx, bz, uidMap);
           if (!moved) continue;
           this.setEdit(op, actorKey(moved.key8), moved.bytes, `pasted entity at ${x}, ${z}`);
           keys.push(moved.key8);
@@ -916,7 +924,7 @@ export class World {
       for (const [h, nbt] of clip.meta) if (!dict.has(h)) { dict.set(h, nbt); added++; }
       if (added) this.setEdit(op, META_DICT_KEY, encodeMetaDictionary(dict), 'chunk settings for pasted chunks');
     }
-    return { id: op.id, count: op.count };
+    return { id: op.id, count: op.count, maps: mapsAdded };
   }
 
   // -------------------------------------------------------------------------
@@ -1365,17 +1373,17 @@ function moveEntity(value, bx, bz, uidMap) {
 
 const CLIP_MAGIC = 'KOHOCHUNKS';
 
-function makeClipboard({ world, dim, chunks, meta, created }) {
+function makeClipboard({ world, dim, chunks, meta, maps = new Map(), created }) {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const c of chunks) { x0 = Math.min(x0, c.x); z0 = Math.min(z0, c.z); x1 = Math.max(x1, c.x); z1 = Math.max(z1, c.z); }
-  return { world, dim, chunks, meta, created, bounds: { x0, z0, x1, z1 } };
+  return { world, dim, chunks, meta, maps, created, bounds: { x0, z0, x1, z1 } };
 }
 
 function clipboardInfo(clip, bytes) {
   let entities = 0;
   for (const c of clip.chunks) entities += c.entities.length;
   return {
-    world: clip.world, dim: clip.dim, count: clip.chunks.length, entities, bounds: clip.bounds, created: clip.created,
+    world: clip.world, dim: clip.dim, count: clip.chunks.length, entities, maps: clip.maps.size, bounds: clip.bounds, created: clip.created,
     bytes: bytes ?? clip.chunks.reduce((n, c) => n + c.records.reduce((m, r) => m + r.value.length, 0), 0),
     // Which chunks, relative to the corner, so the map can draw the paste outline.
     cells: clip.chunks.map((c) => [c.x - clip.bounds.x0, c.z - clip.bounds.z0]),
@@ -1385,7 +1393,7 @@ function clipboardInfo(clip, bytes) {
 // Version 2 files are a series of separately deflated frames, each holding a
 // group of whole chunks, so neither writing nor reading ever needs one piece
 // of data bigger than a frame (browsers can't hold single pieces over 2 GB).
-const FRAME_HEADER = 1, FRAME_CHUNKS = 2, FRAME_META = 3;
+const FRAME_HEADER = 1, FRAME_CHUNKS = 2, FRAME_META = 3, FRAME_MAPS = 4;
 const FRAME_BYTES = 32 << 20;
 
 // Returns the file as a list of parts (Uint8Arrays) to put in a Blob or join.
@@ -1437,6 +1445,15 @@ export function encodeClipboard(clip) {
   m.u32(clip.meta.size);
   for (const [h, nbt] of clip.meta) { m.bytes(fromHex(h)); m.u32(nbt.length); m.bytes(nbt); }
   frame(FRAME_META, m.result());
+  // Map pictures, a few megabytes at a time. Older versions of the editor skip these.
+  const maps = [...clip.maps];
+  for (let i = 0; i < maps.length; i += 64) {
+    const batch = maps.slice(i, i + 64);
+    const mw = new Writer(1024 + batch.reduce((a, [, v]) => a + v.length + 32, 0));
+    mw.u32(batch.length);
+    for (const [id, v] of batch) { const b = utf8(id); mw.u32(b.length); mw.bytes(b); mw.u32(v.length); mw.bytes(v); }
+    frame(FRAME_MAPS, mw.result());
+  }
   return parts;
 }
 
@@ -1471,6 +1488,7 @@ export function decodeClipboard(file) {
   const version = new DataView(file.read(magicLen, 4).slice().buffer).getUint32(0, true);
   const chunks = [];
   const meta = new Map();
+  const maps = new Map();
   let header;
   if (version === 1) {
     const r = new Reader(inflateSync(file.read(magicLen + 4, file.size - magicLen - 4)));
@@ -1489,12 +1507,13 @@ export function decodeClipboard(file) {
       if (kind === FRAME_HEADER) header = JSON.parse(fromUtf8(r.bytes(r.remaining)));
       else if (kind === FRAME_CHUNKS) { const n = r.u32(); for (let i = 0; i < n; i++) chunks.push(readChunk(r)); }
       else if (kind === FRAME_META) readMeta(r, meta);
+      else if (kind === FRAME_MAPS) { const n = r.u32(); for (let i = 0; i < n; i++) { const id = fromUtf8(r.bytes(r.u32())); maps.set(id, r.bytes(r.u32())); } }
     }
     if (!header) throw new Error('That chunk file is damaged.');
   } else {
     throw new Error('That chunk file was made by a newer version of Koho Editor.');
   }
-  return makeClipboard({ world: header.world, dim: header.dim, chunks, meta, created: header.created });
+  return makeClipboard({ world: header.world, dim: header.dim, chunks, meta, maps, created: header.created });
 }
 
 // Item frame rotation (Bedrock stores degrees) to clockwise quarter turns.

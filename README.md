@@ -53,6 +53,11 @@ changes, and save it again.
   every map a filter shows, or ones you tick (Shift-click ticks a whole run). **Murals** puts
   walls of maps hung side by side in item frames back together as one
   picture, the way it looks standing in front of it, ready to download.
+  Tick maps (or pick a mural) and choose **Pack for another world** to save a
+  `.kohomaps` file; **Bring in maps** in the other world puts them in a
+  player's inventory, pictures and all. Copied chunks bring the pictures of
+  their maps too, so a wall can also arrive still hanging. (Copy blocks and
+  `.mcstructure` files don't carry map pictures.)
 - **Library**: every written book and book & quill in the world, gathered
   from inventories, ender chests, chests, shulker boxes, lecterns, frames,
   minecart chests and pack animals (Bedrock keeps no list of books; each one

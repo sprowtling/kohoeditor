@@ -5,6 +5,8 @@ import { World } from './lib/world.js';
 import { ZipFiles, dataOffset } from './lib/zip.js';
 import { writeWorld } from './lib/export.js';
 import { pickUp, setDown, encodeCarrier, decodeCarrier, findOwner, ownersOf } from './lib/carrier.js';
+import { packMaps, encodeMaps, decodeMaps, unpackMaps, mapRoom } from './lib/mapcarrier.js';
+import { EntityIds } from './lib/world.js';
 import { RESULT_BYTES } from './lib/blockmap.js';
 import { chunkKey } from './lib/keys.js';
 import { compareBytes } from './lib/bytes.js';
@@ -56,6 +58,7 @@ function zipSource(file) {
 let source = null;
 let world = null;
 let input = null;
+let mapPack = null; // maps read from a .kohomaps file, waiting to be placed
 let carrier = []; // pets picked up (see lib/carrier.js) while this world is open; a carrier file takes them to another
 
 // What the page needs to show the carrier: each pet, and who it would belong to here.
@@ -235,6 +238,19 @@ const methods = {
   editLevelDat: ({ ops }) => world.editLevelDat(ops),
   mapList: () => world.mapList(),
   mapImages: ({ ids }) => ids.map((id) => world.readMap(id)?.colors ?? null),
+  mapsFile: ({ ids, labels }) => {
+    const pack = packMaps(world, ids, labels);
+    return { blob: new Blob([encodeMaps(pack)], { type: 'application/octet-stream' }), count: pack.maps.length };
+  },
+  // Reads a map file and says what's in it, and who has room for it. It's put down by mapsPlace.
+  mapsLoad: ({ file }) => {
+    mapPack = decodeMaps(new Uint8Array(new FileReaderSync().readAsArrayBuffer(file)));
+    return { count: mapPack.maps.length, world: mapPack.world, walls: mapPack.walls.map((w) => ({ width: w.width, height: w.height })), room: Object.fromEntries(world.players().filter((p) => p.summary).map((p) => [p.key, mapRoom(world, p.key)])) };
+  },
+  mapsPlace: ({ key }) => {
+    if (!mapPack) throw new Error('Open a map file first.');
+    return unpackMaps(world, mapPack, key, new EntityIds(world));
+  },
   items: () => {
     const { books, maps } = world.items();
     return { books, maps: Object.fromEntries(maps) };

@@ -2,7 +2,7 @@
 // where each copy is, PNG export, and murals (walls of maps in item frames)
 // put back together.
 
-import { h, clear, toast, confirmBox, fmt, notes, DIM_NAMES } from '../ui.js';
+import { h, clear, toast, confirmBox, fmt, notes, nickname, DIM_NAMES } from '../ui.js';
 import { whereRow, whereText } from './where.js';
 import { buildZip } from '../lib/zip.js';
 import { crc32 } from '../lib/crc.js';
@@ -145,6 +145,7 @@ export class ArtView {
         h('span', { class: 'muted small-text', id: 'art-count' }),
         h('button', { onclick: () => this.exportZip(this.shown()) }, 'Download shown as PNGs'),
         h('button', { onclick: () => this.exportLabels() }, 'Download list (CSV)'),
+        this.bringInButton(),
         h('button', { class: 'danger', onclick: () => this.deleteShown() }, 'Delete shown…')),
       this.checkBar = h('div', { class: 'row art-checkbar' }),
       this.grid);
@@ -166,7 +167,7 @@ export class ArtView {
       const l = this.label(m.id);
       const held = this.refs[m.id]?.length ?? 0;
       const dupes = (this.byHash.get(m.hash)?.length ?? 1) - 1;
-      const box = h('input', { type: 'checkbox', checked: this.checked.has(m.id), title: 'Tick to delete together (Shift-click ticks everything since the last one)',
+      const box = h('input', { type: 'checkbox', checked: this.checked.has(m.id), title: 'Tick to delete or pack together (Shift-click ticks everything since the last one)',
         onclick: (e) => this.tick(index, e.target.checked, e.shiftKey) });
       return h('div', { class: 'art-cell' + (this.checked.has(m.id) ? ' checked' : ''), dataset: { id: m.id } },
         h('button', { class: 'art-card' + (this.selected === m.id ? ' active' : '') + (l.tag ? ' tag-' + l.tag : ''), onclick: () => this.select(m.id) },
@@ -218,10 +219,11 @@ export class ArtView {
     if (!this.checkBar) return;
     const n = this.checked.size;
     clear(this.checkBar,
-      h('span', { class: 'small-text' + (n ? '' : ' muted') }, n ? `${fmt(n)} ticked` : 'Tick maps to delete them together. Shift-click a box to tick everything since the last one.'),
+      h('span', { class: 'small-text' + (n ? '' : ' muted') }, n ? `${fmt(n)} ticked` : 'Tick maps to delete them, or pack them for another world. Shift-click a box to tick everything since the last one.'),
       h('span', { class: 'spacer' }),
       h('button', { class: 'small', onclick: () => this.setChecked((this.gridList ?? []).map((m) => m.id), true) }, `Tick all ${fmt(this.gridList?.length ?? 0)} shown`),
       n ? h('button', { class: 'small', onclick: () => { this.checked.clear(); this.setChecked([], false); } }, 'Untick all') : null,
+      n ? h('button', { class: 'small', title: 'Saves a .kohomaps file to open in another world', onclick: () => this.packMaps([...this.checked]) }, `Pack ${fmt(n)} for another world`) : null,
       n ? h('button', { class: 'small danger', onclick: () => this.deleteMaps(this.maps.filter((m) => this.checked.has(m.id))) }, `Delete ${fmt(n)} ticked…`) : null);
   }
 
@@ -349,6 +351,63 @@ export class ArtView {
     download(new Blob([rows.join('\n') + '\n'], { type: 'text/csv' }), `${safeName(this.app.info.levelName || 'world')} maps.csv`);
   }
 
+  // ---- Carrying maps to another world
+
+  async packMaps(ids, name) {
+    const here = [...new Set(ids)].filter((id) => this.maps.some((m) => m.id === id));
+    if (!here.length) { toast('Those maps have no picture to pack.', true); return; }
+    try {
+      const labels = Object.fromEntries(here.filter((id) => this.labels[id]).map((id) => [id, this.labels[id]]));
+      const { blob, count } = await this.app.call('mapsFile', { ids: here, labels });
+      download(blob, `${safeName(name || `${this.app.info.levelName || 'world'} ${count} maps`)}.kohomaps`);
+      toast(`Packed ${fmt(count)} map${count === 1 ? '' : 's'}. Open the other world and choose “Bring in maps” here.`);
+    } catch (e) { toast(e.message, true); }
+  }
+
+  bringInButton() {
+    return h('label', { class: 'button', title: 'Open a .kohomaps file packed in another world' }, 'Bring in maps…',
+      h('input', { type: 'file', accept: '.kohomaps', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) this.bringIn(f); } }));
+  }
+
+  async bringIn(file) {
+    let pack;
+    try { pack = await this.app.call('mapsLoad', { file }); } catch (e) { toast(e.message, true); return; }
+    const n = pack.count;
+    const room = (key) => pack.room[key].inventory + pack.room[key].enderChest;
+    const players = this.app.players.filter((p) => pack.room[p.key]).sort((a, b) => (room(b.key) >= n) - (room(a.key) >= n) || nickname(a).localeCompare(nickname(b)));
+    if (!players.length) { toast('Nobody has joined this world yet, so there\'s no inventory to put them in. Join it once in the game first.', true); return; }
+    const key = await new Promise((resolve) => {
+      const close = (v) => { back.remove(); resolve(v); };
+      const say = h('p', { class: 'small-text' });
+      const go = h('button', { class: 'primary', onclick: () => close(who.value) }, 'Put them there');
+      const update = () => {
+        const { inventory, enderChest } = pack.room[who.value];
+        const fits = inventory + enderChest >= n;
+        go.disabled = !fits;
+        say.textContent = !fits ? `Not enough room: ${inventory} empty spaces in the inventory and ${enderChest} in the ender chest, for ${n} maps.`
+          : inventory >= n ? 'They all fit in the inventory.' : `${inventory} go in the inventory and ${n - inventory} in the ender chest.`;
+      };
+      const who = h('select', { onchange: update }, players.map((p) => h('option', { value: p.key }, nickname(p))));
+      const back = h('div', { class: 'modal-back', onclick: (e) => { if (e.target === back) close(null); } },
+        h('div', { class: 'modal' },
+          h('h2', {}, `Bring in ${fmt(n)} map${n === 1 ? '' : 's'}${pack.world ? ` from ${pack.world}` : ''}?`),
+          h('p', {}, 'Whose inventory should they go in?'), who, say,
+          pack.walls.length ? h('p', { class: 'small-text' }, `Maps from a wall (${pack.walls.map((w) => `${w.width} wide, ${w.height} tall`).join('; ')}) are in reading order: hang them left to right, top row first.`) : null,
+          h('p', { class: 'muted small-text' }, 'They arrive locked, so nobody can draw over them by walking around. Nothing happens to your world until you save it, and you can undo this before then.'),
+          h('div', { class: 'row' }, h('button', { onclick: () => close(null) }, 'Cancel'), go)));
+      update();
+      document.body.append(back);
+    });
+    if (!key) return;
+    try {
+      const r = await this.app.call('mapsPlace', { key });
+      for (const [id, l] of Object.entries(r.labels)) this.labels[id] = { ...l, ...this.labels[id] };
+      notes.set('maps', this.labels);
+      await this.app.refreshPending();
+      toast(`${fmt(r.placed)} map${r.placed === 1 ? '' : 's'} added${r.enderChest ? ` (${fmt(r.enderChest)} in the ender chest)` : ''}. Save the world to keep them.`);
+    } catch (e) { toast(e.message, true); }
+  }
+
   // ---- Murals
 
   async renderMurals(tabs) {
@@ -375,6 +434,7 @@ export class ArtView {
             h('div', { class: 'row', style: { marginTop: '6px' } },
               h('button', { class: 'small', onclick: () => this.app.showChunk(m.dim, Math.floor(m.pos[0] / 16), Math.floor(m.pos[2] / 16)) }, 'Map'),
               h('button', { class: 'small', onclick: async () => { const s = await askScale('Download this mural'); if (s) download(new Blob([await pngBytes(this.muralCanvas(m, s))]), `${safeName(l.name || `Mural at ${m.pos.join(' ')}`)}.png`); } }, 'Download PNG'),
+              h('button', { class: 'small', title: 'Saves a .kohomaps file to open in another world', onclick: () => this.packMaps(m.tiles.map((t) => t.mapId), l.name) }, 'Pack for another world'),
               h('button', { class: 'small', onclick: () => { this.sub = 'maps'; this.query = ''; this.filter = 'all'; this.selected = m.tiles[0].mapId; this.render(); } }, 'Its maps'))));
       })) : h('div', { class: 'empty' }, 'No walls of maps found. Murals are found from maps hung side by side in item frames.'));
     clear(this.side, h('div', { class: 'card small-text' },
