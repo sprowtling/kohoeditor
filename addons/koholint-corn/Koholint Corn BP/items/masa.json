@@ -1,0 +1,25 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "koholint:masa",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "koholint_masa"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Masa"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:compostable": {
+        "composting_chance": 35
+      }
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "koholint:cornbread_crafted"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "koholint:masa"
+      },
+      {
+        "tag": "minecraft:egg"
+      },
+      {
+        "item": "farmersdelight:milk_bottle"
+      }
+    ],
+    "result": [
+      {
+        "item": "koholint:cornbread",
+        "count": 2
+      },
+      {
+        "item": "minecraft:glass_bottle"
+      }
+    ]
+  }
+}

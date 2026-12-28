@@ -1,0 +1,25 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "koholint:bacon_potato_taco_crafted"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "koholint:tortilla"
+      },
+      {
+        "item": "farmersdelight:cooked_bacon"
+      },
+      {
+        "item": "minecraft:baked_potato"
+      }
+    ],
+    "result": {
+      "item": "koholint:bacon_potato_taco"
+    }
+  }
+}

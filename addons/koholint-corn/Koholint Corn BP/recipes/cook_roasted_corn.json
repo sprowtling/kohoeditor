@@ -1,0 +1,16 @@
+{
+  "format_version": "1.17",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "koholint:roasted_corn_cooked"
+    },
+    "tags": [
+      "furnace",
+      "smoker",
+      "campfire",
+      "soul_campfire"
+    ],
+    "input": "koholint:corn",
+    "output": "koholint:roasted_corn"
+  }
+}

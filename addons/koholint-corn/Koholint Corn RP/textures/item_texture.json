@@ -1,0 +1,63 @@
+{
+  "resource_pack_name": "koholint_corn",
+  "texture_name": "atlas.items",
+  "texture_data": {
+    "koholint_corn_kernels": {
+      "textures": "textures/items/koholint/corn_kernels"
+    },
+    "koholint_corn": {
+      "textures": "textures/items/koholint/corn"
+    },
+    "koholint_roasted_corn": {
+      "textures": "textures/items/koholint/roasted_corn"
+    },
+    "koholint_popcorn": {
+      "textures": "textures/items/koholint/popcorn"
+    },
+    "koholint_masa": {
+      "textures": "textures/items/koholint/masa"
+    },
+    "koholint_tortilla": {
+      "textures": "textures/items/koholint/tortilla"
+    },
+    "koholint_nopal": {
+      "textures": "textures/items/koholint/nopal"
+    },
+    "koholint_grilled_nopal": {
+      "textures": "textures/items/koholint/grilled_nopal"
+    },
+    "koholint_salsa": {
+      "textures": "textures/items/koholint/salsa"
+    },
+    "koholint_cornbread": {
+      "textures": "textures/items/koholint/cornbread"
+    },
+    "koholint_corn_chowder": {
+      "textures": "textures/items/koholint/corn_chowder"
+    },
+    "koholint_nopal_taco": {
+      "textures": "textures/items/koholint/nopal_taco"
+    },
+    "koholint_beef_taco": {
+      "textures": "textures/items/koholint/beef_taco"
+    },
+    "koholint_bacon_potato_taco": {
+      "textures": "textures/items/koholint/bacon_potato_taco"
+    },
+    "koholint_potato_taco": {
+      "textures": "textures/items/koholint/potato_taco"
+    },
+    "koholint_nopal_taco_salsa": {
+      "textures": "textures/items/koholint/nopal_taco_salsa"
+    },
+    "koholint_beef_taco_salsa": {
+      "textures": "textures/items/koholint/beef_taco_salsa"
+    },
+    "koholint_bacon_potato_taco_salsa": {
+      "textures": "textures/items/koholint/bacon_potato_taco_salsa"
+    },
+    "koholint_potato_taco_salsa": {
+      "textures": "textures/items/koholint/potato_taco_salsa"
+    }
+  }
+}

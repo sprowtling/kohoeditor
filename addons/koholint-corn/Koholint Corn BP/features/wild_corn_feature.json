@@ -1,0 +1,24 @@
+{
+  "format_version": "1.20.20",
+  "minecraft:single_block_feature": {
+    "description": {
+      "identifier": "koholint:wild_corn_feature"
+    },
+    "places_block": "koholint:wild_corn",
+    "enforce_survivability_rules": true,
+    "enforce_placement_rules": false,
+    "may_attach_to": {
+      "bottom": [
+        {
+          "name": "minecraft:grass"
+        },
+        {
+          "name": "minecraft:grass_block"
+        }
+      ]
+    },
+    "may_replace": [
+      "minecraft:air"
+    ]
+  }
+}

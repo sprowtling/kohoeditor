@@ -1,0 +1,36 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "koholint:corn_chowder",
+      "menu_category": {
+        "category": "items"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "koholint_corn_chowder"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Corn Chowder"
+      },
+      "minecraft:max_stack_size": 16,
+      "minecraft:compostable": {
+        "composting_chance": 65
+      },
+      "minecraft:food": {
+        "can_always_eat": false,
+        "nutrition": 10,
+        "saturation_modifier": 0.8,
+        "using_converts_to": "minecraft:bowl"
+      },
+      "minecraft:use_animation": "eat",
+      "minecraft:use_modifiers": {
+        "use_duration": 1.6,
+        "movement_modifier": 0.4
+      }
+    }
+  }
+}

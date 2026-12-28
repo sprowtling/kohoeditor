@@ -1,0 +1,27 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "koholint:bacon_potato_taco_salsa_crafted"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "koholint:bacon_potato_taco"
+      },
+      {
+        "item": "koholint:salsa"
+      }
+    ],
+    "result": [
+      {
+        "item": "koholint:bacon_potato_taco_salsa"
+      },
+      {
+        "item": "minecraft:bowl"
+      }
+    ]
+  }
+}

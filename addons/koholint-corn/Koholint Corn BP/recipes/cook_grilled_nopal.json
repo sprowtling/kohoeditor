@@ -1,0 +1,16 @@
+{
+  "format_version": "1.17",
+  "minecraft:recipe_furnace": {
+    "description": {
+      "identifier": "koholint:grilled_nopal_cooked"
+    },
+    "tags": [
+      "furnace",
+      "smoker",
+      "campfire",
+      "soul_campfire"
+    ],
+    "input": "koholint:nopal",
+    "output": "koholint:grilled_nopal"
+  }
+}

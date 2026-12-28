@@ -1,0 +1,25 @@
+{
+  "format_version": "1.12",
+  "minecraft:recipe_shapeless": {
+    "description": {
+      "identifier": "koholint:beef_taco_crafted"
+    },
+    "tags": [
+      "crafting_table"
+    ],
+    "ingredients": [
+      {
+        "item": "koholint:tortilla"
+      },
+      {
+        "item": "farmersdelight:beef_patty"
+      },
+      {
+        "item": "farmersdelight:tomato"
+      }
+    ],
+    "result": {
+      "item": "koholint:beef_taco"
+    }
+  }
+}

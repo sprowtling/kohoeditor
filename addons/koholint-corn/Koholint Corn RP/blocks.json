@@ -1,0 +1,13 @@
+{
+  "format_version": [
+    1,
+    1,
+    0
+  ],
+  "koholint:corn_crop": {
+    "sound": "grass"
+  },
+  "koholint:wild_corn": {
+    "sound": "grass"
+  }
+}

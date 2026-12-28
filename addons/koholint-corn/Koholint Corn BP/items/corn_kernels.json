@@ -1,0 +1,33 @@
+{
+  "format_version": "1.26.0",
+  "minecraft:item": {
+    "description": {
+      "identifier": "koholint:corn_kernels",
+      "menu_category": {
+        "category": "nature"
+      }
+    },
+    "components": {
+      "minecraft:icon": {
+        "textures": {
+          "default": "koholint_corn_kernels"
+        }
+      },
+      "minecraft:display_name": {
+        "value": "Corn Kernels"
+      },
+      "minecraft:max_stack_size": 64,
+      "minecraft:compostable": {
+        "composting_chance": 35
+      },
+      "minecraft:block_placer": {
+        "block": "koholint:corn_crop",
+        "use_on": [
+          "minecraft:farmland",
+          "farmersdelight:rich_soil_farmland"
+        ]
+      },
+      "farmersdelight:seed": "koholint:corn_crop"
+    }
+  }
+}

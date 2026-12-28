@@ -1,0 +1,26 @@
+{
+  "resource_pack_name": "koholint_corn",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "koholint_corn_stage0": {
+      "textures": "textures/blocks/koholint/corn_stage0"
+    },
+    "koholint_corn_stage1": {
+      "textures": "textures/blocks/koholint/corn_stage1"
+    },
+    "koholint_corn_stage2": {
+      "textures": "textures/blocks/koholint/corn_stage2"
+    },
+    "koholint_corn_stage3": {
+      "textures": "textures/blocks/koholint/corn_stage3"
+    },
+    "koholint_corn_stage4": {
+      "textures": "textures/blocks/koholint/corn_stage4"
+    },
+    "koholint_corn_stage5": {
+      "textures": "textures/blocks/koholint/corn_stage5"
+    }
+  }
+}

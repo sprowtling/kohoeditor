@@ -1,0 +1,25 @@
+{
+  "format_version": "1.20.20",
+  "minecraft:scatter_feature": {
+    "description": {
+      "identifier": "koholint:scatter_wild_corn_feature"
+    },
+    "places_feature": "koholint:wild_corn_feature",
+    "iterations": 18,
+    "x": {
+      "distribution": "gaussian",
+      "extent": [
+        3,
+        12
+      ]
+    },
+    "y": "query.above_top_solid(variable.worldx, variable.worldz)",
+    "z": {
+      "distribution": "gaussian",
+      "extent": [
+        3,
+        12
+      ]
+    }
+  }
+}
