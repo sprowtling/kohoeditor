@@ -1053,6 +1053,17 @@ export class World {
     return tag;
   }
 
+  // Education features: chemistry, balloons, glow sticks and the rest. Bedrock
+  // only offers the switch when a world is made, but it's one value in level.dat.
+  // (eduOffer is a different thing: 1 there makes a world Bedrock can't open.)
+  setEducation(on) {
+    if (!this.levelDat) throw new Error('This world has no level.dat to edit.');
+    const tag = parse(serialize(this.currentLevelDat()));
+    setChild(tag, 'educationFeaturesEnabled', T.Byte, on ? 1 : 0);
+    if (!this.levelDatEdit) this.levelDatEdit = { tag, op: this.newOp('leveldat', 'World settings (level.dat)') };
+    else this.levelDatEdit.tag = tag;
+  }
+
   // Files to replace in the saved world: [{ path, bytes }]
   changedFiles() {
     if (!this.levelDatEdit) return [];

@@ -299,3 +299,18 @@ test('the whole edited world can be written out piece by piece', async () => {
   assert.equal(w2.levelName, 'Streamed');
   assert.ok(w2.chunks[0].has('40,40') && w2.chunks[0].has('41,41'));
 });
+
+test('education features can be switched on in a world made without them', () => {
+  const dir = copyFixture();
+  const w = open(dir);
+  const plain = (x) => toPlain(x.currentLevelDat());
+  const before = plain(w);
+  w.setEducation(true);
+  saveInPlace(w, dir);
+  const w2 = open(dir);
+  assert.deepEqual(plain(w2), { ...before, educationFeaturesEnabled: 1 }, 'and nothing else changes');
+  assert.equal(w2.currentLevelDat().v.filter((c) => c.n === 'educationFeaturesEnabled').length, 1);
+  w2.setEducation(false);
+  assert.equal(plain(w2).educationFeaturesEnabled, 0);
+  fs.rmSync(dir, { recursive: true });
+});

@@ -238,6 +238,7 @@ const methods = {
   pasteBlocks: ({ dim, at, opts }, progress) => world.pasteBlocks(dim, at, opts, (f) => progress(f)),
   setItem: ({ key, list, slot, item }) => world.setItem(key, list, slot, item),
   editLevelDat: ({ ops }) => world.editLevelDat(ops),
+  setEducation: ({ on }) => world.setEducation(on),
   mapList: () => world.mapList(),
   mapImages: ({ ids }) => ids.map((id) => world.readMap(id)?.colors ?? null),
   // Everyone's ender chests as a file. names: { player key: nickname }.
