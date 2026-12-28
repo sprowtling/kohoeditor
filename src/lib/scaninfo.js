@@ -12,6 +12,7 @@ export const HOLDS_MAPS = 2;
 export const HOLDS_NAMED = 4;
 export const HOLDS_TAMED = 8;
 export const HOLDS_LOOT = 16;
+export const HOLDS_NAMED_BLOCK = 32; // a chest or other block entity given a name
 
 // NBT as stored: a string tag "CustomName" (type 8, name length 10), and a
 // byte tag "IsTamed" (type 1, name length 7) set to 1.
@@ -72,6 +73,6 @@ export function extractScanInfo(ukey, value) {
   if (isEntityRecord(ukey)) {
     if (hasName(value)) flags |= HOLDS_NAMED;
     if (contains(value, TAMED)) flags |= HOLDS_TAMED;
-  }
+  } else if (hasName(value)) flags |= HOLDS_NAMED_BLOCK;
   return flags ? Uint8Array.of(flags) : null;
 }

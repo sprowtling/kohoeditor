@@ -6,6 +6,7 @@ import { ZipFiles, dataOffset } from './lib/zip.js';
 import { writeWorld } from './lib/export.js';
 import { pickUp, setDown, encodeCarrier, decodeCarrier, findOwner, ownersOf } from './lib/carrier.js';
 import { packMaps, encodeMaps, decodeMaps, unpackMaps, mapRoom } from './lib/mapcarrier.js';
+import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves } from './lib/troves.js';
 import { EntityIds } from './lib/world.js';
 import { RESULT_BYTES } from './lib/blockmap.js';
 import { chunkKey } from './lib/keys.js';
@@ -58,6 +59,7 @@ function zipSource(file) {
 let source = null;
 let world = null;
 let input = null;
+let trovePack = null; // ender chests read from a .kohotroves file, waiting to be placed
 let mapPack = null; // maps read from a .kohomaps file, waiting to be placed
 let carrier = []; // pets picked up (see lib/carrier.js) while this world is open; a carrier file takes them to another
 
@@ -238,6 +240,20 @@ const methods = {
   editLevelDat: ({ ops }) => world.editLevelDat(ops),
   mapList: () => world.mapList(),
   mapImages: ({ ids }) => ids.map((id) => world.readMap(id)?.colors ?? null),
+  // Everyone's ender chests as a file. names: { player key: nickname }.
+  trovesFile: ({ names }) => {
+    const pack = packTroves(world, (p) => names[p.key] ?? p.id);
+    if (!pack.troves.length) throw new Error('Everyone\'s ender chest is empty in this world.');
+    return { blob: new Blob([encodeTroves(pack)], { type: 'application/octet-stream' }), count: pack.troves.length, empty: pack.empty };
+  },
+  trovesLoad: ({ file }) => {
+    trovePack = decodeTroves(new Uint8Array(new FileReaderSync().readAsArrayBuffer(file)));
+    return { world: trovePack.world, created: trovePack.created, troves: trovePack.troves.map((t) => ({ name: t.name, items: t.items.length })), chests: namedContainers(world) };
+  },
+  trovesFill: ({ picks }) => {
+    if (!trovePack) throw new Error('Open an ender chest file first.');
+    return fillTroves(world, trovePack, picks, new EntityIds(world));
+  },
   mapsFile: ({ ids, labels }) => {
     const pack = packMaps(world, ids, labels);
     return { blob: new Blob([encodeMaps(pack)], { type: 'application/octet-stream' }), count: pack.maps.length };

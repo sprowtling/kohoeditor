@@ -1,0 +1,95 @@
+// Ender chests carried to named chests in another world.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { World, EntityIds } from '../src/lib/world.js';
+import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves } from '../src/lib/troves.js';
+import { T, parse, parseAll, serialize, serializeAll, child, val } from '../src/lib/nbt.js';
+import { toHex, fromHex, utf8 } from '../src/lib/bytes.js';
+import { chunkKey } from '../src/lib/keys.js';
+import { FIXTURE, folderFiles, copyFixture, saveInPlace } from './helpers.mjs';
+
+const open = (dir = FIXTURE) => { const w = new World(folderFiles(dir)); w.scan(); return w; };
+const P1 = toHex(utf8('player_server_11111111-2222-4333-8444-555555555555'));
+const S = (n, v) => ({ n, t: T.String, v }), I = (n, v) => ({ n, t: T.Int, v }), B = (n, v) => ({ n, t: T.Byte, v });
+const chest = (x, name, items = [], id = 'Chest') => ({ n: '', t: T.Compound, v: [S('id', id), I('x', x), I('y', 70), I('z', 3), S('CustomName', name), { n: 'Items', t: T.List, et: T.Compound, v: items }, B('Findable', 0)] });
+const names = { [P1]: 'Mary' };
+const pack = (w) => packTroves(w, (p) => names[p.key] ?? p.id);
+
+// The old world: Mary's ender chest gets a map and a shulker box with a book and a map in it.
+function oldWorld() {
+  const w = open();
+  const { roots, rest } = parseAll(w.get(fromHex(P1)));
+  const entry = (slot, name, tag) => ({ t: T.Compound, v: [B('Count', 1), { n: 'Damage', t: T.Short, v: 0 }, S('Name', name), B('Slot', slot), B('WasPickedUp', 0), ...(tag ? [{ n: 'tag', t: T.Compound, v: tag }] : [])] });
+  const map = (slot, id) => entry(slot, 'minecraft:filled_map', [{ n: 'map_uuid', t: T.Long, v: id }]);
+  const book = entry(0, 'minecraft:written_book', [S('title', 'For later'), S('author', 'Mary'), { n: 'pages', t: T.List, et: T.Compound, v: [{ t: T.Compound, v: [S('photoname', ''), S('text', 'Dear Koholint')] }] }]);
+  const box = entry(20, 'minecraft:undyed_shulker_box', [{ n: 'Items', t: T.List, et: T.Compound, v: [book, map(1, -104n)] }, { n: 'display', t: T.Compound, v: [S('Name', 'Keepsakes')] }]);
+  child(roots[0], 'EnderChestInventory').v = child(roots[0], 'EnderChestInventory').v.filter((e) => ![19, 20].includes(val(e, 'Slot'))).concat([map(19, -103n), box]);
+  w.recordChange(P1, serializeAll(roots, rest));
+  return w;
+}
+// The new world: chests placed and named in the game, and the quilt maps not there.
+function newWorld(chests) {
+  const dir = copyFixture();
+  const w = open(dir);
+  const op = w.newOp('record', 't');
+  const k = chunkKey(0, 0, 0, 0x31);
+  const { roots, rest } = w.get(k) ? parseAll(w.get(k)) : { roots: [], rest: new Uint8Array(0) };
+  w.setEdit(op, k, serializeAll([...roots, ...chests], rest), 't');
+  w.setEdit(op, utf8('map_-103'), null, 't');
+  w.setEdit(op, utf8('map_-104'), null, 't');
+  saveInPlace(w, dir);
+  return dir;
+}
+const itemsAt = (w, hex, index) => child(parseAll(w.get(fromHex(hex))).roots[index], 'Items').v;
+
+test('an ender chest arrives in the chest with its owner\'s name, exactly as it was', () => {
+  const a = oldWorld();
+  const file = decodeTroves(encodeTroves(pack(a)));
+  const mary = file.troves.findIndex((t) => t.name === 'Mary');
+  const dir = newWorld([chest(1, 'Someone else'), chest(2, '§6Mary')]);
+  const b = open(dir);
+  const found = namedContainers(b).find((c) => c.name === 'Mary');
+  assert.deepEqual([found.pos, found.items, found.dim], [[2, 70, 3], 0, 0]);
+  const r = fillTroves(b, file, [{ trove: mary, recordKey: found.recordKey, index: found.index }], new EntityIds(b));
+  assert.equal(r.items, file.troves[mary].items.length);
+  saveInPlace(b, dir);
+
+  const w = open(dir);
+  const got = itemsAt(w, found.recordKey, found.index);
+  const want = file.troves[mary].items.map((i) => parse(i));
+  assert.equal(got.length, want.length);
+  // Everything but the maps' numbers is byte for byte the same.
+  const plain = (e) => JSON.stringify(e.v, (k, v) => (k === 'raw' ? undefined : typeof v === 'bigint' ? 'n' : v instanceof Uint8Array ? [...v] : v));
+  got.forEach((e, i) => assert.equal(plain(e), plain(want[i])));
+  const map = got.find((e) => val(e, 'Slot') === 19);
+  assert.equal(w.readMap(String(val(child(map, 'tag'), 'map_uuid'))).hash, a.readMap('-103').hash, 'a map keeps its picture');
+  const inner = child(child(got.find((e) => val(e, 'Slot') === 20), 'tag'), 'Items').v;
+  assert.equal(val(child(inner[0], 'tag'), 'title'), 'For later');
+  assert.equal(w.readMap(String(val(child(inner[1], 'tag'), 'map_uuid'))).hash, a.readMap('-104').hash, 'so does one in a shulker box');
+  assert.equal(itemsAt(w, found.recordKey, found.index - 1).length, 0, 'the chest beside it is untouched');
+});
+
+test('chests with things in them are never touched, and mix-ups are refused', () => {
+  const file = pack(oldWorld());
+  const thing = { t: T.Compound, v: [B('Count', 1), { n: 'Damage', t: T.Short, v: 0 }, S('Name', 'minecraft:stone'), B('Slot', 0)] };
+  const b = open(newWorld([chest(1, 'Mary', [thing]), chest(2, 'Barrel', [], 'Barrel')]));
+  const [full, barrel] = ['Mary', 'Barrel'].map((n) => namedContainers(b).find((c) => c.name === n));
+  assert.equal(full.items, 1);
+  const pick = (trove, c) => ({ trove, recordKey: c.recordKey, index: c.index });
+  const ids = new EntityIds(b);
+  assert.throws(() => fillTroves(b, file, [pick(0, full)], ids), /already has things/);
+  assert.throws(() => fillTroves(b, file, [pick(0, barrel), pick(0, full)], ids), /twice/);
+  assert.equal(b.edits.size, 0);
+  const r = fillTroves(b, file, [pick(0, barrel)], ids);
+  b.undoOperation(r.op);
+  assert.equal(b.edits.size, 0, 'and it can be undone');
+  assert.throws(() => decodeTroves(utf8('no')), /kohotroves/);
+});
+
+test('people with nothing in their ender chest are named, not forgotten', () => {
+  const w = open();
+  const { roots, rest } = parseAll(w.get(fromHex(P1)));
+  child(roots[0], 'EnderChestInventory').v = [];
+  w.recordChange(P1, serializeAll(roots, rest));
+  assert.ok(pack(w).empty.includes('Mary'));
+});

@@ -45,6 +45,10 @@ changes, and save it again.
   **Copy blocks** does the same for any box of blocks, whatever its size and
   height, not just whole chunks: part of a build, or a ship without the sea
   and seabed around it (see *Copying a box of blocks* below).
+- **Ender chests** (on the Players tab): pack everyone's ender chests into a
+  `.kohotroves` file, then, in another world, fill chests or barrels that were
+  named after each person on an anvil. Items arrive exactly as they were, map
+  pictures included. Only empty chests are ever filled.
 - **Art**: every map in the world as a picture: map art, exploration maps
   and blank ones. Name, tag (art, keep, discard) and add notes to each; see
   where every copy is (item frames, chests, shulker boxes, inventories);

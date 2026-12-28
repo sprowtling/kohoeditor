@@ -43,6 +43,7 @@ export class PlayersView {
           h('div', { class: 'row' },
             h('button', { class: 'small', onclick: () => this.namesDialog() }, 'Names list…'),
           h('button', { class: 'small', title: 'Put every player at the world spawn', onclick: () => this.sendToSpawn(this.app.players.filter((p) => p.summary)) }, 'Everyone to spawn…'),
+            h('button', { class: 'small', title: 'Carry everyone\'s ender chests to named chests in another world', onclick: () => this.trovesDialog() }, 'Ender chests…'),
             h('span', { class: 'muted small-text', style: { flex: 1 } }, 'Bedrock doesn\'t save gamertags, so give players nicknames, or import your spreadsheet.'))),
         this.sidebarList),
       this.content, this.itemIds);
@@ -128,6 +129,85 @@ export class PlayersView {
         h('button', { onclick: exportCsv }, 'Download names as CSV'),
         h('div', { class: 'row' }, h('button', { onclick: () => back.remove() }, 'Done'))));
     document.body.append(back);
+  }
+
+  // -------------------------------------------------------------------------
+  // Ender chests, packed here and put in named chests in another world
+
+  trovesDialog() {
+    const body = h('div', {});
+    const close = () => back.remove();
+    const back = h('div', { class: 'modal-back', onclick: (e) => { if (e.target === back) close(); } }, h('div', { class: 'modal' }, body));
+    const pack = async () => {
+      try {
+        const keys = Object.fromEntries(this.app.players.map((p) => [p.key, nickname(p)]));
+        const { blob, count, empty } = await this.app.call('trovesFile', { names: keys });
+        const url = URL.createObjectURL(blob);
+        const a = h('a', { href: url, download: `${(this.app.info.levelName || 'world').replace(/[\\/:*?"<>|]+/g, '_')} ender chests.kohotroves` });
+        document.body.append(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        clear(body, h('h2', {}, `Packed ${fmt(count)} ender chest${count === 1 ? '' : 's'}`),
+          h('p', {}, 'Now open the other world and come back here to fill the chests.'),
+          empty.length ? h('p', { class: 'small-text' }, `Empty, so not in the file: ${empty.join(', ')}.`) : null,
+          h('div', { class: 'row' }, h('button', { class: 'primary', onclick: close }, 'Done')));
+      } catch (e) { toast(e.message, true); }
+    };
+    const load = async (file) => {
+      try { this.trovesFill(body, close, await this.app.call('trovesLoad', { file })); } catch (e) { toast(e.message, true); }
+    };
+    clear(body,
+      h('h2', {}, 'Ender chests'),
+      h('p', {}, 'Carry what\'s in everyone\'s ender chest into ordinary chests in another world, exactly as it is: books, names, enchantments, full shulker boxes and map pictures.'),
+      h('h3', { style: { marginTop: '14px' } }, '1. In the old world'),
+      h('p', { class: 'small-text' }, 'Make sure everyone has a nickname in the list first. That\'s the name their chest needs.'),
+      h('button', { onclick: pack }, 'Pack everyone\'s ender chests'),
+      h('h3', { style: { marginTop: '14px' } }, '2. In the new world'),
+      h('p', { class: 'small-text' }, 'In the game, name an empty chest or barrel after each person on an anvil and place it anywhere. Then open that world here and choose the file.'),
+      h('label', { class: 'button' }, 'Fill named chests from a file…', h('input', { type: 'file', accept: '.kohotroves', hidden: true, onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) load(f); } })),
+      h('div', { class: 'row' }, h('button', { onclick: close }, 'Close')));
+    document.body.append(back);
+  }
+
+  trovesFill(body, close, pack) {
+    const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+    const free = pack.chests.filter((c) => !c.items);
+    const taken = new Set();
+    const at = (c) => `${c.kind} “${c.name}” at ${c.pos.join(', ')}${c.dim ? ` (${DIM_NAMES[c.dim]})` : ''}`;
+    const rows = pack.troves.map((t, i) => {
+      const match = free.findIndex((c, k) => !taken.has(k) && same(c.name, t.name));
+      if (match >= 0) taken.add(match);
+      const full = pack.chests.find((c) => c.items && same(c.name, t.name));
+      const pick = h('select', { onchange: () => update() },
+        h('option', { value: '' }, full && match < 0 ? 'Their chest already has things in it' : 'No chest yet'),
+        free.map((c, k) => h('option', { value: k, selected: k === match }, at(c))));
+      return { t, i, pick };
+    });
+    const go = h('button', { class: 'primary' });
+    const say = h('p', { class: 'small-text' });
+    const picks = () => rows.filter((r) => r.pick.value !== '');
+    const update = () => {
+      const p = picks(), left = rows.filter((r) => r.pick.value === '');
+      const clash = new Set(p.map((r) => r.pick.value)).size !== p.length;
+      go.textContent = `Fill ${fmt(p.length)} chest${p.length === 1 ? '' : 's'}`;
+      go.disabled = !p.length || clash;
+      say.textContent = clash ? 'Two people are pointing at the same chest.' : left.length ? `Still waiting for a chest: ${left.map((r) => r.t.name).join(', ')}.` : 'Everyone has a chest.';
+    };
+    go.onclick = async () => {
+      try {
+        const r = await this.app.call('trovesFill', { picks: picks().map((x) => ({ trove: x.i, recordKey: free[x.pick.value].recordKey, index: free[x.pick.value].index })) });
+        close();
+        await this.app.refreshPending();
+        toast(`Filled ${fmt(r.chests)} chest${r.chests === 1 ? '' : 's'}. Save the world to keep them.`);
+      } catch (e) { toast(e.message, true); }
+    };
+    clear(body,
+      h('h2', {}, `${fmt(pack.troves.length)} ender chest${pack.troves.length === 1 ? '' : 's'} from ${pack.world || 'the file'}`),
+      h('p', { class: 'small-text muted' }, `Packed ${new Date(pack.created).toLocaleString()}. Chests are matched by name; only empty ones can be chosen.`),
+      h('div', { style: { maxHeight: '50vh', overflow: 'auto' } }, h('table', { class: 'kv' }, rows.map((r) => h('tr', {}, h('td', {}, r.t.name), h('td', {}, `${r.t.items} item${r.t.items === 1 ? '' : 's'}`), h('td', {}, r.pick))))),
+      say,
+      h('p', { class: 'small-text muted' }, 'If this world began as a copy of the old one, everyone still has their old ender chest too. “Everyone to spawn” can empty those.'),
+      h('div', { class: 'row' }, h('button', { onclick: close }, 'Cancel'), go));
+    update();
   }
 
   // -------------------------------------------------------------------------
