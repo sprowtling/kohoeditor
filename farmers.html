@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Farmer's Delight test list</title>
+  <link rel="stylesheet" href="src/styles.css">
+  <style>
+    html, body { height: auto; }
+    main { width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 16px 100px; }
+    h1 { font-size: 26px; }
+    .lede { color: var(--muted); max-width: 65ch; margin: 0 0 16px; }
+    .find { position: sticky; top: 0; background: var(--bg); padding: 8px 0; z-index: 2; display: flex; gap: 8px; }
+    .find input { flex: 1; min-width: 0; }
+    details { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; }
+    summary { padding: 12px 16px; font-weight: 600; font-size: 16px; cursor: pointer; }
+    summary span { color: var(--muted); font-weight: 400; font-size: 13px; margin-left: 6px; }
+    .intro { margin: 0; padding: 0 16px 12px; color: var(--muted); }
+    .thing { border-top: 1px solid var(--line); padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: start; }
+    .thing b { display: block; }
+    .warn { color: var(--warn); margin: 4px 0 0; }
+    .marks { display: flex; gap: 6px; }
+    .marks button[aria-pressed="true"].works { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+    .marks button[aria-pressed="true"].broken { background: var(--danger); color: var(--panel); border-color: var(--danger); }
+    .thing textarea { grid-column: 1 / -1; width: 100%; margin-top: 4px; }
+    .foot { position: fixed; inset: auto 0 0 0; background: var(--panel); border-top: 1px solid var(--line); padding: 12px 16px; }
+    .foot div { max-width: 828px; margin: 0 auto; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    #say { flex: 1 1 200px; }
+    @media (max-width: 560px) { .thing { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Farmer's Delight test list</h1>
+    <p class="lede">What everything is supposed to do, read from the add-on's own files (version 5.0.4). Mark what you've tried and add a note if something's odd. It's all kept in this browser. Orange notes are things that already look wrong on paper.</p>
+    <div class="find"><input type="search" id="q" placeholder="Find a food or an ingredient" aria-label="Find a food or an ingredient"><select id="show" aria-label="Show"><option value="all">Everything</option><option value="todo">Not tried yet</option><option value="broken">Broken</option><option value="warn">Looks wrong on paper</option></select></div>
+    <div id="list"></div>
+    <p class="muted small-text">Farmer's Delight for Bedrock is free software under the GPL 3 licence. This list describes it and isn't part of it.</p>
+  </main>
+  <div class="foot"><div><span id="say" role="status"></span><button id="copy" class="primary">Copy my notes</button></div></div>
+  <script type="module">
+    import { h, clear } from './src/ui.js';
+    const KEEP = 'koholint:farmers-delight', $ = (id) => document.getElementById(id);
+    let notes = {};
+    try { notes = JSON.parse(localStorage.getItem(KEEP)) ?? {}; } catch { /* start fresh */ }
+    const save = () => { try { localStorage.setItem(KEEP, JSON.stringify(notes)); } catch { /* private window */ } count(); };
+    const guide = await (await fetch('addons/farmers-delight-notes/guide.json')).json();
+    const all = guide.flatMap((s) => s.rows);
+    const count = () => {
+      const n = (m) => all.filter((r) => notes[r.id]?.mark === m).length;
+      $('say').textContent = `${n('works')} work, ${n('broken')} broken, ${all.length - n('works') - n('broken')} to try`;
+      for (const s of guide) s.count.textContent = `${s.rows.filter((r) => notes[r.id]?.mark).length} of ${s.rows.length} tried`;
+    };
+    const set = (id, fields) => { notes[id] = { ...notes[id], ...fields }; if (!notes[id].mark && !notes[id].text) delete notes[id]; save(); };
+    clear($('list'), guide.map((s, i) => {
+      s.count = h('span', {});
+      s.el = h('details', { open: i === 0 }, h('summary', {}, s.title, s.count), s.intro ? h('p', { class: 'intro' }, s.intro) : null, s.rows.map((r) => {
+        const mark = (m, label) => { const b = h('button', { class: `small ${m}`, 'aria-pressed': String(notes[r.id]?.mark === m), onclick: () => { set(r.id, { mark: notes[r.id]?.mark === m ? null : m }); paint(); } }, label); return b; };
+        const works = mark('works', 'Works'), broken = mark('broken', 'Broken');
+        const text = h('textarea', { rows: 2, placeholder: 'What happened?', 'aria-label': `Notes about ${r.name}`, oninput: (e) => set(r.id, { text: e.target.value.trim() || null }) });
+        text.value = notes[r.id]?.text ?? '';
+        const paint = () => { const m = notes[r.id]?.mark; works.setAttribute('aria-pressed', String(m === 'works')); broken.setAttribute('aria-pressed', String(m === 'broken')); text.hidden = m !== 'broken' && !text.value; };
+        paint();
+        r.el = h('div', { class: 'thing' }, h('div', {}, h('b', {}, r.name), r.how, r.warn ? h('p', { class: 'warn' }, r.warn) : null), h('div', { class: 'marks' }, works, broken), text);
+        return r.el;
+      }));
+      return s.el;
+    }));
+    const filter = () => {
+      const q = $('q').value.trim().toLowerCase(), show = $('show').value, on = q || show !== 'all';
+      for (const s of guide) {
+        let any = false;
+        for (const r of s.rows) {
+          const m = notes[r.id]?.mark;
+          const ok = (!q || `${r.name} ${r.how}`.toLowerCase().includes(q)) && (show === 'all' || (show === 'todo' && !m) || (show === 'broken' && m === 'broken') || (show === 'warn' && r.warn));
+          r.el.hidden = !ok; any ||= ok;
+        }
+        s.el.hidden = !any;
+        if (on) s.el.open = any;
+      }
+    };
+    $('q').oninput = filter; $('show').onchange = filter;
+    $('copy').onclick = async () => {
+      const lines = guide.flatMap((s) => s.rows.filter((r) => notes[r.id]).map((r) => `${notes[r.id].mark === 'broken' ? 'BROKEN' : notes[r.id].mark ? 'works' : 'note'}: ${s.title} / ${r.name}${notes[r.id].text ? ` - ${notes[r.id].text}` : ''}`));
+      if (!lines.length) { $('say').textContent = 'Nothing marked yet.'; return; }
+      try { await navigator.clipboard.writeText(`Farmer's Delight 5.0.4\n${lines.join('\n')}`); $('say').textContent = `Copied ${lines.length} note${lines.length === 1 ? '' : 's'}. Paste them to Marin.`; } catch { $('say').textContent = 'Your browser blocked copying. Try clicking the page first.'; }
+    };
+    count();
+  </script>
+</body>
+</html>
