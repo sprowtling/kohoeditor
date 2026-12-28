@@ -52,7 +52,7 @@ test('players can be sent to the world spawn, with or without their things', () 
   const players = w.players().filter((p) => p.summary);
   const [first, ...others] = players;
   w.sendPlayersToSpawn([first.key], { emptyInventory: false });
-  if (others.length) w.sendPlayersToSpawn(others.map((p) => p.key), { emptyInventory: true });
+  if (others.length) w.sendPlayersToSpawn(others.map((p) => p.key), { emptyInventory: true, emptyEnderChest: true });
   saveInPlace(w, dir);
 
   w = open(dir);

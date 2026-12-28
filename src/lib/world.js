@@ -639,9 +639,9 @@ export class World {
     return y !== undefined && y > -64 && y < 320 ? { x: x + 0.5, y, z: z + 0.5, levelDatY: y } : null;
   }
 
-  // Puts players at the world spawn. opts: { emptyInventory, forgetSpawnPoint }.
+  // Puts players at the world spawn. opts: { emptyInventory, emptyEnderChest, forgetSpawnPoint }.
   // Their records (and so who they are, and the pets that are theirs) stay.
-  sendPlayersToSpawn(keyHexes, { emptyInventory = false, forgetSpawnPoint = true } = {}) {
+  sendPlayersToSpawn(keyHexes, { emptyInventory = false, emptyEnderChest = false, forgetSpawnPoint = true } = {}) {
     const spot = this.spawnStandingSpot();
     if (!spot) throw new Error('The world spawn hasn\'t been generated yet, so there\'s nowhere to stand. Visit it in the game first.');
     const op = this.newOp('players', '');
@@ -664,14 +664,15 @@ export class World {
         for (const c of root.v) if (/^Spawn(BlockPosition)?[XYZ]$/.test(c.n) && c.t === T.Int) c.v = -2147483648;
       }
       if (emptyInventory) {
-        for (const list of ['Inventory', 'EnderChestInventory', 'PlayerUIItems']) { const l = child(root, list); if (l?.t === T.List) l.v = []; }
+        for (const list of ['Inventory', 'PlayerUIItems']) { const l = child(root, list); if (l?.t === T.List) l.v = []; }
         for (const list of ['Armor', 'Offhand', 'Mainhand']) { const l = child(root, list); if (l?.t === T.List) l.v = l.v.map(() => emptyItem(null)); }
       }
+      if (emptyEnderChest) { const l = child(root, 'EnderChestInventory'); if (l?.t === T.List) l.v = []; }
       this.setEdit(op, key, serializeAll(roots, rest), 'sent to spawn');
       moved++;
     }
     if (!moved) { this.ops.delete(op.id); return { id: null, moved: 0, spot }; }
-    op.label = `Send ${moved} player${moved === 1 ? '' : 's'} to the world spawn (${Math.floor(spot.x)}, ${spot.y}, ${Math.floor(spot.z)})${emptyInventory ? ', inventories emptied' : ''}`;
+    op.label = `Send ${moved} player${moved === 1 ? '' : 's'} to the world spawn (${Math.floor(spot.x)}, ${spot.y}, ${Math.floor(spot.z)})${emptyInventory ? ', inventories emptied' : ''}${emptyEnderChest ? ', ender chests emptied' : ''}`;
     return { id: op.id, moved, spot };
   }
 

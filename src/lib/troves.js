@@ -2,7 +2,7 @@
 // belongs to the player, not the block, so its contents can't be copied by
 // copying chunks. Here they're packed into a file (.kohotroves), and in the
 // other world put into ordinary chests that were given the owners' names on
-// an anvil. Items go across exactly as the game wrote them: books, names,
+// an anvil, or put back into the same people's own ender chests. Items go across exactly as the game wrote them: books, names,
 // enchantments, full shulker boxes, and the pictures of any maps.
 
 import { T, child, val, parse, parseAll, serialize, serializeAll } from './nbt.js';
@@ -19,7 +19,8 @@ export const SLOTS = 27;
 const isItem = (e) => !!val(e, 'Name') && val(e, 'Name') !== 'minecraft:air' && (val(e, 'Count') ?? 0) > 0;
 
 // Everyone's ender chest. nameOf(player) gives the name to file it under.
-// Returns { world, troves: [{ name, items: [nbt] }], empty: [names], maps }.
+// Returns { world, troves: [{ name, items: [nbt], who }], empty: [{ name, who }], maps },
+// where who is the ids a player can be recognised by in another world.
 export function packTroves(world, nameOf) {
   const troves = [], empty = [], ids = new Set();
   for (const p of world.players()) {
@@ -27,9 +28,10 @@ export function packTroves(world, nameOf) {
     const root = parseAll(world.get(fromHex(p.key))).roots[0];
     const items = (child(root, 'EnderChestInventory')?.v ?? []).filter(isItem).map((e) => serialize({ ...e, n: '' }));
     const name = nameOf(p);
-    if (!items.length) { empty.push(name); continue; }
+    const who = { id: p.id, msaId: p.link?.msaId ?? null, selfSignedId: p.link?.selfSignedId ?? null };
+    if (!items.length) { empty.push({ name, who }); continue; }
     items.forEach((i) => noteMaps(i, ids));
-    troves.push({ name, playerId: p.id, items });
+    troves.push({ name, who, items });
   }
   return { world: world.levelName, created: Date.now(), troves, empty, maps: mapRecords(world, ids) };
 }
@@ -43,6 +45,49 @@ export function decodeTroves(bytes) {
   if (bytes.length < MAGIC.length || fromUtf8(bytes.subarray(0, MAGIC.length)) !== MAGIC) throw new Error('That file is not a Koho Editor ender chest file (.kohotroves).');
   const d = JSON.parse(fromUtf8(inflateSync(bytes.subarray(MAGIC.length))));
   return { ...d, troves: d.troves.map((t) => ({ ...t, items: t.items.map(fromBase64) })), maps: new Map(d.maps.map(([id, v]) => [id, fromBase64(v)])) };
+}
+
+// Who in this world each packed ender chest belongs to: [{ name, items, key }],
+// key null when they have never joined it. People whose ender chest was empty
+// are included, so that theirs ends up empty here too.
+export function matchOwners(world, pack) {
+  const players = world.players().filter((p) => p.summary);
+  const find = (w) => players.find((p) => p.id === w.id) ?? players.find((p) => (w.msaId && p.link?.msaId === w.msaId) || (w.selfSignedId && p.link?.selfSignedId === w.selfSignedId));
+  return [...pack.troves, ...pack.empty.map((e) => ({ ...e, items: [] }))].map((t) => ({ name: t.name, items: t.items, key: find(t.who)?.key ?? null }));
+}
+
+const emptySlot = (slot) => ({ t: T.Compound, v: [{ n: 'Count', t: T.Byte, v: 0 }, { n: 'Damage', t: T.Short, v: 0 }, { n: 'Name', t: T.String, v: '' }, { n: 'Slot', t: T.Byte, v: slot }, { n: 'WasPickedUp', t: T.Byte, v: 0 }] });
+
+// Makes everyone's own ender chest here just what it was when packed. What was
+// in it in this world is replaced; nothing else about the player changes.
+// Returns { op, chests, items, missing: [names] }.
+export function restoreEnderChests(world, pack, ids) {
+  const all = matchOwners(world, pack);
+  const missing = all.filter((o) => !o.key && o.items.length).map((o) => o.name);
+  const here = all.filter((o) => o.key);
+  if (!here.length) throw new Error('Nobody in that file has joined this world yet.');
+  const needed = new Set();
+  here.forEach((o) => o.items.forEach((i) => noteMaps(i, needed)));
+  const op = world.newOp('items', 'Put everyone\'s things in their ender chests');
+  const { renamed } = bringMaps(world, op, new Map([...pack.maps].filter(([id]) => needed.has(id))), ids, { lock: true });
+  let items = 0, chests = 0;
+  for (const o of here) {
+    const key = fromHex(o.key);
+    const { roots, rest } = parseAll(world.get(key));
+    const slots = Array.from({ length: SLOTS }, (_, s) => emptySlot(s));
+    for (const i of o.items) {
+      const v = parse(repointMaps(i, renamed)).v;
+      const slot = val({ t: T.Compound, v }, 'Slot');
+      if (!(slot >= 0 && slot < SLOTS)) throw new Error(`Something in ${o.name}'s ender chest is in a slot that doesn't exist.`);
+      slots[slot] = { t: T.Compound, v };
+      items++;
+    }
+    const root = roots[0], list = child(root, 'EnderChestInventory');
+    if (list) { list.t = T.List; list.et = T.Compound; list.v = slots; } else root.v.push({ n: 'EnderChestInventory', t: T.List, et: T.Compound, v: slots });
+    world.setEdit(op, key, serializeAll(roots, rest), 'ender chest');
+    if (o.items.length) chests++;
+  }
+  return { op: op.id, chests, items, missing };
 }
 
 // Every chest, barrel and placed shulker box that was given a name:

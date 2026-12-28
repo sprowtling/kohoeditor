@@ -6,7 +6,7 @@ import { ZipFiles, dataOffset } from './lib/zip.js';
 import { writeWorld } from './lib/export.js';
 import { pickUp, setDown, encodeCarrier, decodeCarrier, findOwner, ownersOf } from './lib/carrier.js';
 import { packMaps, encodeMaps, decodeMaps, unpackMaps, mapRoom } from './lib/mapcarrier.js';
-import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves } from './lib/troves.js';
+import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves, matchOwners, restoreEnderChests } from './lib/troves.js';
 import { EntityIds } from './lib/world.js';
 import { RESULT_BYTES } from './lib/blockmap.js';
 import { chunkKey } from './lib/keys.js';
@@ -244,15 +244,19 @@ const methods = {
   trovesFile: ({ names }) => {
     const pack = packTroves(world, (p) => names[p.key] ?? p.id);
     if (!pack.troves.length) throw new Error('Everyone\'s ender chest is empty in this world.');
-    return { blob: new Blob([encodeTroves(pack)], { type: 'application/octet-stream' }), count: pack.troves.length, empty: pack.empty };
+    return { blob: new Blob([encodeTroves(pack)], { type: 'application/octet-stream' }), count: pack.troves.length, empty: pack.empty.map((e) => e.name) };
   },
   trovesLoad: ({ file }) => {
     trovePack = decodeTroves(new Uint8Array(new FileReaderSync().readAsArrayBuffer(file)));
-    return { world: trovePack.world, created: trovePack.created, troves: trovePack.troves.map((t) => ({ name: t.name, items: t.items.length })), chests: namedContainers(world) };
+    return { world: trovePack.world, created: trovePack.created, troves: trovePack.troves.map((t) => ({ name: t.name, items: t.items.length })), chests: namedContainers(world), owners: matchOwners(world, trovePack).map((o) => ({ name: o.name, items: o.items.length, here: !!o.key })) };
   },
   trovesFill: ({ picks }) => {
     if (!trovePack) throw new Error('Open an ender chest file first.');
     return fillTroves(world, trovePack, picks, new EntityIds(world));
+  },
+  trovesRestore: () => {
+    if (!trovePack) throw new Error('Open an ender chest file first.');
+    return restoreEnderChests(world, trovePack, new EntityIds(world));
   },
   mapsFile: ({ ids, labels }) => {
     const pack = packMaps(world, ids, labels);

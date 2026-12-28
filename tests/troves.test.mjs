@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World, EntityIds } from '../src/lib/world.js';
-import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves } from '../src/lib/troves.js';
+import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves, restoreEnderChests } from '../src/lib/troves.js';
 import { T, parse, parseAll, serialize, serializeAll, child, val } from '../src/lib/nbt.js';
 import { toHex, fromHex, utf8 } from '../src/lib/bytes.js';
 import { chunkKey } from '../src/lib/keys.js';
@@ -91,5 +91,39 @@ test('people with nothing in their ender chest are named, not forgotten', () => 
   const { roots, rest } = parseAll(w.get(fromHex(P1)));
   child(roots[0], 'EnderChestInventory').v = [];
   w.recordChange(P1, serializeAll(roots, rest));
-  assert.ok(pack(w).empty.includes('Mary'));
+  assert.ok(pack(w).empty.some((e) => e.name === 'Mary'));
+});
+
+test('ender chests are put back in the same people\'s ender chests, replacing older contents', () => {
+  const a = oldWorld();
+  const file = decodeTroves(encodeTroves(pack(a)));
+  // Someone else had emptied theirs by the end, and someone never joined the new world.
+  const P2 = '66666666-7777-4888-8999-000000000000';
+  const two = file.troves.findIndex((t) => t.who.id === P2);
+  file.empty.push({ name: 'Two', who: file.troves[two].who });
+  file.troves.splice(two, 1);
+  file.troves.push({ name: 'Newcomer', who: { id: 'nobody', msaId: null, selfSignedId: null }, items: file.troves[0].items });
+  const dir = newWorld([]);
+  const b = open(dir);
+  const before = parseAll(b.get(fromHex(P1))).roots[0];
+  const r = restoreEnderChests(b, file, new EntityIds(b));
+  assert.deepEqual(r.missing, ['Newcomer']);
+  // Fresh inventories don't undo it.
+  saveInPlace(b, dir);
+  const w = open(dir);
+  const after = parseAll(w.get(fromHex(P1))).roots[0];
+  const list = child(after, 'EnderChestInventory').v;
+  assert.equal(list.length, 27);
+  assert.deepEqual(list.map((e) => val(e, 'Slot')), Array.from({ length: 27 }, (_, i) => i));
+  const mary = file.troves.find((t) => t.name === 'Mary');
+  assert.equal(list.filter((e) => val(e, 'Count') > 0).length, mary.items.length);
+  const map = list[19];
+  assert.equal(w.readMap(String(val(child(map, 'tag'), 'map_uuid'))).hash, a.readMap('-103').hash);
+  const rest = (x) => x.v.filter((c) => c.n !== 'EnderChestInventory').map((c) => toHex(serialize(c)));
+  assert.deepEqual(rest(after), rest(before), 'nothing else about them changed');
+  const p2 = w.players().find((p) => p.id === P2);
+  assert.equal(p2.summary.enderChest.length, 0, 'an ender chest that was empty is empty here too');
+  w.sendPlayersToSpawn([P1], { emptyInventory: true });
+  const s = w.players().find((p) => p.key === P1).summary;
+  assert.deepEqual([s.inventory.length, s.enderChest.length], [0, mary.items.length], 'emptying inventories leaves ender chests alone');
 });

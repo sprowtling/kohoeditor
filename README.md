@@ -46,9 +46,11 @@ changes, and save it again.
   height, not just whole chunks: part of a build, or a ship without the sea
   and seabed around it (see *Copying a box of blocks* below).
 - **Ender chests** (on the Players tab): pack everyone's ender chests into a
-  `.kohotroves` file, then, in another world, fill chests or barrels that were
-  named after each person on an anvil. Items arrive exactly as they were, map
-  pictures included. Only empty chests are ever filled.
+  `.kohotroves` file, then, in another world, put them back in the same
+  people's own ender chests, or in chests or barrels that were named after
+  each person on an anvil. Items arrive exactly as they were, map
+  pictures included. Only empty named
+  chests are ever filled; an ender chest is made to match the file.
 - **Art**: every map in the world as a picture: map art, exploration maps
   and blank ones. Name, tag (art, keep, discard) and add notes to each; see
   where every copy is (item frames, chests, shulker boxes, inventories);
