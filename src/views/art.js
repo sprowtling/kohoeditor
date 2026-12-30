@@ -279,6 +279,7 @@ export class ArtView {
           TAGS.map(([t, label]) => h('button', { class: 'small' + (l.tag === t ? ' primary' : ''), onclick: () => { this.setLabel(m.id, { tag: l.tag === t ? null : t }); this.renderGrid(); this.renderSide(); } }, label))),
         h('div', { class: 'row', style: { marginTop: '10px' } },
           h('button', { onclick: async () => { const s = await askScale('Download this map'); if (s) download(new Blob([await pngBytes(imageCanvas(await this.imageOf(m.id), 128, 128, s))]), `${safeName(this.title(m))}.png`); } }, 'Download PNG'),
+          h('button', { title: 'Saves a .kohomaps file to open in another world', onclick: () => this.packMaps([m.id], this.title(m)) }, 'Pack for another world'),
           h('button', { onclick: () => this.app.showRecord(m.key) }, 'Raw NBT'))),
       h('div', { class: 'card' },
         h('h3', {}, refs.length ? `Where it is (${refs.length})` : 'Where it is'),
