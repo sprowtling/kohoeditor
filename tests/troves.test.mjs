@@ -127,3 +127,25 @@ test('ender chests are put back in the same people\'s ender chests, replacing ol
   const s = w.players().find((p) => p.key === P1).summary;
   assert.deepEqual([s.inventory.length, s.enderChest.length], [0, mary.items.length], 'emptying inventories leaves ender chests alone');
 });
+
+test('a guestbook everyone wrote in, and the quilt, cross together in one ender chest', () => {
+  const a = open();
+  const { roots, rest } = parseAll(a.get(fromHex(P1)));
+  const words = Array.from({ length: 50 }, (_, i) => (`Page ${i + 1}. Goodbye, Koholint 💚🌻 “see you there” §6gold§r\nñ é 日本 ` + 'x'.repeat(256)).slice(0, 256));
+  const entry = (slot, name, tag) => ({ t: T.Compound, v: [B('Count', 1), { n: 'Damage', t: T.Short, v: 0 }, S('Name', name), B('Slot', slot), B('WasPickedUp', 0), { n: 'tag', t: T.Compound, v: tag }] });
+  const pages = { n: 'pages', t: T.List, et: T.Compound, v: words.map((t) => ({ t: T.Compound, v: [S('photoname', ''), S('text', t)] })) };
+  child(roots[0], 'EnderChestInventory').v = [
+    entry(0, 'minecraft:writable_book', [pages]),
+    entry(1, 'minecraft:written_book', [S('title', 'The guestbook'), S('author', 'Everyone'), { n: 'generation', t: T.Int, v: 0 }, pages]),
+    entry(2, 'minecraft:filled_map', [{ n: 'map_uuid', t: T.Long, v: -103n }])];
+  a.recordChange(P1, serializeAll(roots, rest));
+  const file = decodeTroves(encodeTroves(pack(a)));
+  const dir = newWorld([]), b = open(dir);
+  restoreEnderChests(b, file, new EntityIds(b));
+  saveInPlace(b, dir);
+  const w = open(dir), got = child(parseAll(w.get(fromHex(P1))).roots[0], 'EnderChestInventory').v;
+  for (const slot of [0, 1]) assert.deepEqual(child(child(got[slot], 'tag'), 'pages').v.map((p) => val(p, 'text')), words, 'every page, word for word');
+  assert.deepEqual([0, 1, 2].map((s) => val(got[s], 'Name')), ['minecraft:writable_book', 'minecraft:written_book', 'minecraft:filled_map']);
+  assert.equal(val(child(got[1], 'tag'), 'title'), 'The guestbook');
+  assert.equal(w.readMap(String(val(child(got[2], 'tag'), 'map_uuid'))).hash, a.readMap('-103').hash, 'and the quilt has its picture');
+});
