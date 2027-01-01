@@ -165,7 +165,7 @@ export class PlayersView {
       h('p', { class: 'small-text' }, 'Pack them once everyone has finished putting things in.'),
       h('button', { onclick: pack }, 'Pack everyone\'s ender chests'),
       h('h3', { style: { marginTop: '14px' } }, '2. In the new world'),
-      picker('Put them in everyone\'s ender chests…', 'primary', (b, c, p) => this.trovesRestore(b, c, p)),
+      picker('Put them in ender chests…', 'primary', (b, c, p) => this.trovesRestore(b, c, p)),
       h('p', { class: 'small-text', style: { marginTop: '14px' } }, 'Or put them in ordinary chests: in the game, name an empty chest or barrel after each person (their nickname here) on an anvil and place it anywhere.'),
       picker('Fill named chests…', 'small', (b, c, p) => this.trovesFill(b, c, p)),
       h('div', { class: 'row' }, h('button', { onclick: close }, 'Close')));
@@ -175,21 +175,24 @@ export class PlayersView {
   trovesRestore(body, close, pack) {
     const here = pack.owners.filter((o) => o.here), away = pack.owners.filter((o) => !o.here && o.items);
     const full = here.filter((o) => o.items), none = here.filter((o) => !o.items);
+    // only: one person's place in pack.owners, or null for everybody.
+    const put = async (only) => {
+      try {
+        const r = await this.app.call('trovesRestore', { only });
+        close();
+        await this.afterEdit(only == null ? `${fmt(r.chests)} ender chest${r.chests === 1 ? '' : 's'} put back. Save the world to keep them.` : `Only ${pack.owners[only].name}'s ender chest was put back (${fmt(r.items)} item${r.items === 1 ? '' : 's'}). Save the world to keep it.`);
+      } catch (e) { toast(e.message, true); }
+    };
     clear(body,
       h('h2', {}, `Put ${fmt(full.length)} ender chest${full.length === 1 ? '' : 's'} back?`),
       h('p', { class: 'small-text muted' }, `From ${pack.world || 'the file'}, packed ${new Date(pack.created).toLocaleString()}.`),
-      h('p', {}, 'Each person\'s ender chest in this world will hold just what it held when it was packed. Whatever is in it here now is replaced.'),
-      h('div', { style: { maxHeight: '40vh', overflow: 'auto' } }, h('table', { class: 'kv' }, full.map((o) => h('tr', {}, h('td', {}, o.name), h('td', {}, `${o.items} item${o.items === 1 ? '' : 's'}`))))),
+      h('p', {}, 'An ender chest that you put back will hold just what it held when it was packed. Whatever is in it here now is replaced.'),
+      h('p', {}, 'Do one person with the button beside their name, and nobody else\'s is touched. Or do everybody at once, at the bottom.'),
+      h('div', { style: { maxHeight: '40vh', overflow: 'auto' } }, h('table', { class: 'kv' }, full.map((o) => h('tr', {}, h('td', {}, o.name), h('td', {}, `${o.items} item${o.items === 1 ? '' : 's'}`), h('td', {}, h('button', { class: 'small', onclick: () => put(pack.owners.indexOf(o)) }, `Only ${o.name}`)))))),
       none.length ? h('p', { class: 'small-text' }, `Empty when packed, so empty here too: ${none.map((o) => o.name).join(', ')}.`) : null,
       away.length ? h('p', { class: 'small-text', style: { color: 'var(--danger)' } }, `Never joined this world, so they have no ender chest here yet: ${away.map((o) => `${o.name} (${o.items} items)`).join(', ')}. Have them join once, or give them a named chest.`) : null,
       h('p', { class: 'small-text muted' }, 'Inventories aren\'t touched. Nothing changes until you save the world, and you can undo this before then.'),
-      h('div', { class: 'row' }, h('button', { onclick: close }, 'Cancel'), h('button', { class: 'primary', disabled: !here.length, onclick: async () => {
-        try {
-          const r = await this.app.call('trovesRestore');
-          close();
-          await this.afterEdit(`${fmt(r.chests)} ender chest${r.chests === 1 ? '' : 's'} put back. Save the world to keep them.`);
-        } catch (e) { toast(e.message, true); }
-      } }, 'Put them back')));
+      h('div', { class: 'row' }, h('button', { onclick: close }, 'Cancel'), h('button', { class: 'primary', disabled: !here.length, onclick: () => put(null) }, 'Put everybody\'s back')));
   }
 
   trovesFill(body, close, pack) {

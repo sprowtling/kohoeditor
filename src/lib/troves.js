@@ -60,15 +60,16 @@ const emptySlot = (slot) => ({ t: T.Compound, v: [{ n: 'Count', t: T.Byte, v: 0 
 
 // Makes everyone's own ender chest here just what it was when packed. What was
 // in it in this world is replaced; nothing else about the player changes.
+// only: an index into matchOwners' list, to do just that one person.
 // Returns { op, chests, items, missing: [names] }.
-export function restoreEnderChests(world, pack, ids) {
-  const all = matchOwners(world, pack);
+export function restoreEnderChests(world, pack, ids, only = null) {
+  const all = matchOwners(world, pack).filter((_, i) => only == null || i === only);
   const missing = all.filter((o) => !o.key && o.items.length).map((o) => o.name);
   const here = all.filter((o) => o.key);
-  if (!here.length) throw new Error('Nobody in that file has joined this world yet.');
+  if (!here.length) throw new Error(only == null ? 'Nobody in that file has joined this world yet.' : `${all[0]?.name ?? 'That person'} hasn't joined this world yet.`);
   const needed = new Set();
   here.forEach((o) => o.items.forEach((i) => noteMaps(i, needed)));
-  const op = world.newOp('items', 'Put everyone\'s things in their ender chests');
+  const op = world.newOp('items', only == null ? 'Put everyone\'s things in their ender chests' : `Put ${all[0].name}'s things in their ender chest`);
   const { renamed } = bringMaps(world, op, new Map([...pack.maps].filter(([id]) => needed.has(id))), ids, { lock: true });
   let items = 0, chests = 0;
   for (const o of here) {

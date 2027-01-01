@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { World, EntityIds } from '../src/lib/world.js';
-import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves, restoreEnderChests } from '../src/lib/troves.js';
+import { packTroves, encodeTroves, decodeTroves, namedContainers, fillTroves, matchOwners, restoreEnderChests } from '../src/lib/troves.js';
 import { T, parse, parseAll, serialize, serializeAll, child, val } from '../src/lib/nbt.js';
 import { toHex, fromHex, utf8 } from '../src/lib/bytes.js';
 import { chunkKey } from '../src/lib/keys.js';
@@ -148,4 +148,22 @@ test('a guestbook everyone wrote in, and the quilt, cross together in one ender 
   assert.deepEqual([0, 1, 2].map((s) => val(got[s], 'Name')), ['minecraft:writable_book', 'minecraft:written_book', 'minecraft:filled_map']);
   assert.equal(val(child(got[1], 'tag'), 'title'), 'The guestbook');
   assert.equal(w.readMap(String(val(child(got[2], 'tag'), 'map_uuid'))).hash, a.readMap('-103').hash, 'and the quilt has its picture');
+});
+
+test('only one person\'s ender chest can be put back, after everyone\'s was emptied', () => {
+  const a = oldWorld(), dir = newWorld([]), b = open(dir);
+  const file = decodeTroves(encodeTroves(pack(a)));
+  const everyone = b.players().filter((p) => p.summary).map((p) => p.key);
+  b.sendPlayersToSpawn(everyone, { emptyInventory: true, emptyEnderChest: true });
+  const only = matchOwners(b, file).findIndex((o) => o.name === 'Mary');
+  const r = restoreEnderChests(b, file, new EntityIds(b), only);
+  assert.deepEqual([r.chests, r.missing], [1, []]);
+  saveInPlace(b, dir);
+  const w = open(dir), mary = file.troves.find((t) => t.name === 'Mary');
+  for (const p of w.players().filter((p) => p.summary)) {
+    assert.equal(p.summary.enderChest.length, p.key === P1 ? mary.items.length : 0, `${p.id}'s ender chest`);
+    assert.equal(p.summary.inventory.length, 0);
+  }
+  const got = child(parseAll(w.get(fromHex(P1))).roots[0], 'EnderChestInventory').v;
+  assert.equal(w.readMap(String(val(child(got[19], 'tag'), 'map_uuid'))).hash, a.readMap('-103').hash, 'the map has its picture');
 });
