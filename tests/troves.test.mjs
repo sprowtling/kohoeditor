@@ -167,3 +167,17 @@ test('only one person\'s ender chest can be put back, after everyone\'s was empt
   const got = child(parseAll(w.get(fromHex(P1))).roots[0], 'EnderChestInventory').v;
   assert.equal(w.readMap(String(val(child(got[19], 'tag'), 'map_uuid'))).hash, a.readMap('-103').hash, 'the map has its picture');
 });
+
+test('one person\'s ender chest can go to another record of theirs, and only there', () => {
+  const a = oldWorld(), dir = newWorld([]), b = open(dir);
+  const file = decodeTroves(encodeTroves(pack(a)));
+  const other = b.players().find((p) => p.summary && p.key !== P1 && p.id !== 'local');
+  const before = toHex(b.get(fromHex(P1)));
+  const only = matchOwners(b, file).findIndex((o) => o.name === 'Mary');
+  restoreEnderChests(b, file, new EntityIds(b), only, other.key);
+  assert.throws(() => restoreEnderChests(b, file, new EntityIds(b), only, 'ff'), /isn't in this world/);
+  saveInPlace(b, dir);
+  const w = open(dir), mary = file.troves.find((t) => t.name === 'Mary');
+  assert.equal(w.players().find((p) => p.key === other.key).summary.enderChest.length, mary.items.length);
+  assert.equal(toHex(w.get(fromHex(P1))), before, 'the first record is untouched');
+});

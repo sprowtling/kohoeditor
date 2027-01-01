@@ -175,10 +175,15 @@ export class PlayersView {
   trovesRestore(body, close, pack) {
     const here = pack.owners.filter((o) => o.here), away = pack.owners.filter((o) => !o.here && o.items);
     const full = here.filter((o) => o.items), none = here.filter((o) => !o.items);
+    // Someone can have two records here. Where each one is standing tells them apart.
+    const whose = h('select', {}, h('option', { value: '' }, 'the same person'), this.app.players.filter((p) => p.summary).map((p) => {
+      const s = p.summary, n = s.inventory.length, short = nickname(p).includes(p.id) ? '' : ` (${p.id.slice(0, 8)})`;
+      return h('option', { value: p.key }, `${nickname(p)}${short}, at ${(s.pos ?? []).map((v) => Math.floor(v)).join(', ')}, ${n} item${n === 1 ? '' : 's'} on them`);
+    }));
     // only: one person's place in pack.owners, or null for everybody.
     const put = async (only) => {
       try {
-        const r = await this.app.call('trovesRestore', { only });
+        const r = await this.app.call('trovesRestore', { only, to: only == null ? null : whose.value || null });
         close();
         await this.afterEdit(only == null ? `${fmt(r.chests)} ender chest${r.chests === 1 ? '' : 's'} put back. Save the world to keep them.` : `Only ${pack.owners[only].name}'s ender chest was put back (${fmt(r.items)} item${r.items === 1 ? '' : 's'}). Save the world to keep it.`);
       } catch (e) { toast(e.message, true); }
@@ -188,6 +193,7 @@ export class PlayersView {
       h('p', { class: 'small-text muted' }, `From ${pack.world || 'the file'}, packed ${new Date(pack.created).toLocaleString()}.`),
       h('p', {}, 'An ender chest that you put back will hold just what it held when it was packed. Whatever is in it here now is replaced.'),
       h('p', {}, 'Do one person with the button beside their name, and nobody else\'s is touched. Or do everybody at once, at the bottom.'),
+      h('label', { class: 'field' }, h('span', { class: 'k' }, 'The “Only” buttons give it to'), whose),
       h('div', { style: { maxHeight: '40vh', overflow: 'auto' } }, h('table', { class: 'kv' }, full.map((o) => h('tr', {}, h('td', {}, o.name), h('td', {}, `${o.items} item${o.items === 1 ? '' : 's'}`), h('td', {}, h('button', { class: 'small', onclick: () => put(pack.owners.indexOf(o)) }, `Only ${o.name}`)))))),
       none.length ? h('p', { class: 'small-text' }, `Empty when packed, so empty here too: ${none.map((o) => o.name).join(', ')}.`) : null,
       away.length ? h('p', { class: 'small-text', style: { color: 'var(--danger)' } }, `Never joined this world, so they have no ender chest here yet: ${away.map((o) => `${o.name} (${o.items} items)`).join(', ')}. Have them join once, or give them a named chest.`) : null,

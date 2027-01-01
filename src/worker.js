@@ -255,9 +255,9 @@ const methods = {
     if (!trovePack) throw new Error('Open an ender chest file first.');
     return fillTroves(world, trovePack, picks, new EntityIds(world));
   },
-  trovesRestore: ({ only = null } = {}) => {
+  trovesRestore: ({ only = null, to = null } = {}) => {
     if (!trovePack) throw new Error('Open an ender chest file first.');
-    return restoreEnderChests(world, trovePack, new EntityIds(world), only);
+    return restoreEnderChests(world, trovePack, new EntityIds(world), only, to);
   },
   mapsFile: ({ ids, labels }) => {
     const pack = packMaps(world, ids, labels);

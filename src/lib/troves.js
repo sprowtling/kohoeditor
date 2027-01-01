@@ -61,9 +61,12 @@ const emptySlot = (slot) => ({ t: T.Compound, v: [{ n: 'Count', t: T.Byte, v: 0 
 // Makes everyone's own ender chest here just what it was when packed. What was
 // in it in this world is replaced; nothing else about the player changes.
 // only: an index into matchOwners' list, to do just that one person.
+// to: with only, the key of a different player record to give it to. Someone can
+// have two: one from the old world, and one made when they joined the server.
 // Returns { op, chests, items, missing: [names] }.
-export function restoreEnderChests(world, pack, ids, only = null) {
-  const all = matchOwners(world, pack).filter((_, i) => only == null || i === only);
+export function restoreEnderChests(world, pack, ids, only = null, to = null) {
+  const all = matchOwners(world, pack).filter((_, i) => only == null || i === only).map((o) => (only != null && to ? { ...o, key: to } : o));
+  if (to && !world.players().some((p) => p.key === to && p.summary)) throw new Error('That player isn\'t in this world.');
   const missing = all.filter((o) => !o.key && o.items.length).map((o) => o.name);
   const here = all.filter((o) => o.key);
   if (!here.length) throw new Error(only == null ? 'Nobody in that file has joined this world yet.' : `${all[0]?.name ?? 'That person'} hasn't joined this world yet.`);
